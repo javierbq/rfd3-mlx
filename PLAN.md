@@ -134,10 +134,22 @@ Weight-only PTQ (MLX `mx.quantize`, group_size 64) via `linear()` dispatch; harn
 - Caveat: RMSD-vs-fp32 is a proxy (confounded by sampler chaos); true designability
   (MPNN+fold self-consistency) is a downstream eval, not measured.
 
-## Next
-- **M3** — transcribe `mlx_port/*.py` → mlx-swift (shared API); port the AtomWorks-subset
-  featurizer to Swift; ship int8 weights (~190 MB) as an on-demand resource; iOS app with the
-  Increased Memory Limit entitlement; run on iPad → iPhone (measure on-device runtime + peak
-  memory at fp16 activations / int8 weights). Optional: a designability eval (LigandMPNN — already
-  ported — + a fold check) to validate int8 quality on the metric that matters; native-MLX
-  `create_attention_indices` to cut the ~6.8 s/design host round-trip.
+## M3 — mlx-swift + on-device  (🔟 in progress)
+Swift package in `swift/` (mlx-swift 0.31.6). Golden-vector parity harness `rfd3-parity`
+validates each transcribed block against fixtures exported from the oracle
+(`mlx_port/export_swift_fixture.py`).
+- ✅ Toolchain: `swift build` clean on Mac; metallib workaround for the CLI documented
+  (`swift/README.md`); Xcode bundles it automatically for the app.
+- ✅ Foundational ops (`Ops.swift`) + **`SequenceHead`** (rel 1.45e-7, indices 100%) +
+  **`DiffusionTransformer`** (18 blocks, 88% of params; rel 8.27e-6) — Swift matches the
+  Python port / oracle to the same relative error. Transcription confirmed mechanical.
+- ⬜ Remaining Swift transcription (same API, mechanical): encoder, diffusion_token_encoder,
+  decoder, token_initializer, diffusion-module glue, EDM sampler.
+- ⬜ **AtomWorks-subset featurizer in Swift** (the hard non-NN part: build `feats` from a design
+  spec — tokenization, reference conformers/atom14 layout, index tensors). Biggest remaining risk.
+- ⬜ iOS app target (Xcode + Increased Memory Limit entitlement); ship int8 weights (~190 MB) as
+  an on-demand resource; run on **iPad → iPhone**; measure on-device runtime + peak memory
+  (fp16 activations / int8 weights).
+- Optional: designability eval (LigandMPNN — already ported — + a fold check) to validate int8 on
+  the metric that matters; native-MLX `create_attention_indices` to cut the ~6.8 s/design host
+  round-trip.
