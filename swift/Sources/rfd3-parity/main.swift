@@ -46,5 +46,48 @@ let ditOut = dit(fix["dit.A_I"], fix["dit.S_I"], fix["dit.Z_II"], fix["dit.indic
 eval(ditOut)
 report("diffusion_transformer", ditOut, fix["dit.out"])
 
+// ---- encoder (LocalAtomTransformer, sparse gather attention) ----
+print("== encoder ==")
+let enc = LocalAtomTransformer(w, "diffusion_module.encoder", nBlocks: 3, nHead: 4)
+let encOut = enc(fix["enc.Q_L"], fix["enc.C_L"], fix["enc.P_LL"], fix["enc.indices"])
+eval(encOut)
+report("encoder", encOut, fix["enc.out"])
+
+// ---- diffusion_token_encoder ----
+print("== diffusion_token_encoder ==")
+let dtok = DiffusionTokenEncoder(w)
+let ca = caIndices(fix["feats.is_ca"])
+let (dtS, dtZ) = dtok(fix["dtok.R_L"], fix["dtok.S_init"], fix["dtok.Z_init"], ca, dSelf: nil)
+eval(dtS, dtZ)
+report("dtok.S_I", dtS, fix["dtok.S_out"])
+report("dtok.Z_II", dtZ, fix["dtok.Z_out"])
+
+// ---- decoder (GatedCrossAttention up/down-cast) ----
+print("== decoder ==")
+let dec = Decoder(w)
+let (decA, decQ) = dec(fix["dec.A_I"], fix["dec.S_I"], fix["dec.Q_L"], fix["dec.C_L"],
+                       fix["dec.P_LL"], fix["dec.indices"])
+eval(decA, decQ)
+report("decoder.A_I", decA, fix["dec.A_out"])
+report("decoder.Q_L", decQ, fix["dec.Q_out"])
+
+// ---- diffusion_module (whole per-step forward + 2x recycle + self-cond) ----
+print("== diffusion_module ==")
+var feats: [String: MLXArray] = [:]
+for (k, v) in fix.arrays where k.hasPrefix("feats.") { feats[String(k.dropFirst(6))] = v }
+let dm = DiffusionModule(w, sigmaData: 16, nRecycle: 2)
+let (dmX, dmLogits, dmIdx) = dm(fix["Xn"], fix["t"], feats: feats,
+    qLInit: fix["init.Q_L_init"], cL0: fix["init.C_L"], pLL: fix["init.P_LL"],
+    sI0: fix["init.S_I"], zII0: fix["init.Z_II"],
+    attnIdx: fix["enc.indices"], dtIdx: fix["dt_indices"], caIdx: ca)
+eval(dmX, dmLogits, dmIdx)
+report("dm.X_L", dmX, fix["dm.X_L"])
+report("dm.sequence_logits", dmLogits, fix["dm.sequence_logits_I"])
+let dmAgree = (dmIdx .== fix["dm.sequence_indices_I"]).asType(.float32).mean().item(Float.self)
+let dmOK = dmAgree == 1.0
+allOK = allOK && dmOK
+print(String(format: "  [%@] %-22@  top1=%.1f%%", dmOK ? "PASS" : "FAIL",
+             "dm.sequence_indices" as NSString, dmAgree * 100))
+
 print(allOK ? "\nRESULT: ALL PASS" : "\nRESULT: FAILURES")
 exit(allOK ? 0 : 1)

@@ -42,6 +42,31 @@ func pairbiasAttentionFull(_ q: MLXArray, _ k: MLXArray, _ v: MLXArray, _ b: MLX
     return mergeHeads(out)
 }
 
+// attention.sparse_pairbias_attention (full=false), gather K/V/bias by neighbor index.
+// q,k,v,g: [D,L,c]; b: [L,L,H] (unbatched) or [D,L,L,H]; idx: [D,L,kk].
+func sparsePairbiasAttention(_ q: MLXArray, _ k: MLXArray, _ v: MLXArray, _ b: MLXArray,
+                             _ g: MLXArray, _ idx: MLXArray, _ H: Int) -> MLXArray {
+    let D = q.dim(0), L = q.dim(1), c = q.dim(2), d = c / H
+    var outs: [MLXArray] = []
+    for dd in 0 ..< D {
+        let qd = q[dd], kd = k[dd], vd = v[dd], gd = g[dd], id = idx[dd]   // [L,c], [L,kk]
+        let kk = id.dim(1)
+        let Bd = (b.ndim == 3) ? b : b[dd]                                 // [L,L,H]
+        let Kg = take(kd, id, axis: 0).reshaped([L, kk, H, d]).transposed(0, 2, 1, 3) // [L,H,kk,d]
+        let Vg = take(vd, id, axis: 0).reshaped([L, kk, H, d]).transposed(0, 2, 1, 3)
+        let idxb = broadcast(id.expandedDimensions(axis: -1), to: [L, kk, H])
+        let Bg = takeAlong(Bd, idxb, axis: 1).transposed(0, 2, 1)          // [L,H,kk]
+        let Qh = qd.reshaped([L, H, d])
+        var attn = sum(Qh.expandedDimensions(axis: 2) * Kg, axis: -1) / Float(d).squareRoot() // [L,H,kk]
+        attn = attn + Bg
+        attn = softmax(attn.asType(.float32), axis: -1).asType(q.dtype)
+        var out = sum(attn.expandedDimensions(axis: -1) * Vg, axis: 2)     // [L,H,d]
+        out = out * gd.reshaped([L, H, d])
+        outs.append(out.reshaped([L, c]))
+    }
+    return stacked(outs, axis: 0)
+}
+
 struct AttentionPairBias {
     let H: Int, ada: AdaLN
     let qw, kw, vw, gw, bw, ow, lnQ, lnK, lopW, lopB: MLXArray
@@ -52,14 +77,16 @@ struct AttentionPairBias {
         lnQ = w["\(p).ln_q.weight"]; lnK = w["\(p).ln_k.weight"]
         lopW = w["\(p).linear_output_project.0.weight"]; lopB = w["\(p).linear_output_project.0.bias"]
     }
-    func callAsFunction(_ Q: MLXArray, _ C: MLXArray, _ P: MLXArray, _ mask: MLXArray?) -> MLXArray {
+    func callAsFunction(_ Q: MLXArray, _ C: MLXArray, _ P: MLXArray, full: Bool,
+                        mask: MLXArray? = nil, indices: MLXArray? = nil) -> MLXArray {
         let x = ada(Q, C)
         let q = rmsNorm(linear(x, qw), lnQ)
         let k = rmsNorm(linear(x, kw), lnK)
         let v = linear(x, vw)
         let g = sigmoid(linear(x, gw))
         let b = linear(P, bw)
-        let ao = pairbiasAttentionFull(q, k, v, b, H, mask, g)
+        let ao = full ? pairbiasAttentionFull(q, k, v, b, H, mask, g)
+                      : sparsePairbiasAttention(q, k, v, b, g, indices!, H)
         return sigmoid(linear(C, lopW, lopB)) * linear(ao, ow)
     }
 }
@@ -84,9 +111,24 @@ struct TransformerBlock {
         attn = AttentionPairBias(w, "\(p).attention_pair_bias", nHead)
         trans = ConditionedTransition(w, "\(p).transition_block")
     }
-    func callAsFunction(_ Q: MLXArray, _ C: MLXArray, _ Z: MLXArray, _ mask: MLXArray?) -> MLXArray {
-        let Q1 = Q + attn(Q, C, Z, mask)
+    func callAsFunction(_ Q: MLXArray, _ C: MLXArray, _ Z: MLXArray, full: Bool,
+                        mask: MLXArray? = nil, indices: MLXArray? = nil) -> MLXArray {
+        let Q1 = Q + attn(Q, C, Z, full: full, mask: mask, indices: indices)
         return Q1 + trans(Q1, C)
+    }
+}
+
+// blocks.LocalAtomTransformer — n_blocks blocks, sparse gather attention over indices.
+public struct LocalAtomTransformer {
+    let blocks: [TransformerBlock]
+    public init(_ w: Weights, _ p: String, nBlocks: Int, nHead: Int) {
+        blocks = (0 ..< nBlocks).map { TransformerBlock(w, "\(p).blocks.\($0)", nHead) }
+    }
+    public func callAsFunction(_ Q: MLXArray, _ C: MLXArray, _ P: MLXArray,
+                               _ indices: MLXArray) -> MLXArray {
+        var q = Q
+        for blk in blocks { q = blk(q, C, P, full: false, indices: indices) }
+        return q
     }
 }
 
@@ -106,7 +148,7 @@ public struct DiffusionTransformer {
                                _ indices: MLXArray) -> MLXArray {
         let mask = indicesToMask(indices, aI.dim(1))
         var A = aI
-        for blk in blocks { A = blk(A, sI, zII, mask) }
+        for blk in blocks { A = blk(A, sI, zII, full: true, mask: mask) }
         return A
     }
 }

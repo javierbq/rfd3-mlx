@@ -5,6 +5,20 @@ import MLX
 // PyTorch/MLX Linear weight is [out, in]; y = x @ w.T (+ b).
 
 public let RMS_EPS: Float = 1.1920928955078125e-07
+public let A_PER_TOK = 14   // atom14: exactly 14 atoms per token (uniform grouping)
+
+// layer_utils.Transition — RMSNorm -> SwiGLU (l1,l2 -> l3).
+public struct Transition {
+    let ln, l1, l2, l3: MLXArray
+    public init(_ w: Weights, _ p: String) {
+        ln = w["\(p).layer_norm_1.weight"]; l1 = w["\(p).linear_1.weight"]
+        l2 = w["\(p).linear_2.weight"]; l3 = w["\(p).linear_3.weight"]
+    }
+    public func callAsFunction(_ x: MLXArray) -> MLXArray {
+        let xn = rmsNorm(x, ln)
+        return linear(silu(linear(xn, l1)) * linear(xn, l2), l3)
+    }
+}
 
 @inlinable
 public func linear(_ x: MLXArray, _ w: MLXArray, _ b: MLXArray? = nil) -> MLXArray {
