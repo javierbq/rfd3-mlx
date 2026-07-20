@@ -158,3 +158,62 @@ numbers; on-device iPhone runtime at fp16/int8 remains to be measured.
 - Harnesses: `bench_runtime.py`, `bench_fair_torch.py`, `mlx_port/bench_mlx.py`
 
 ---
+
+## Entry 3 - [2026-07-20]
+
+**Git State**: `0044691` | clean
+**Working Directory**: `/Users/jcastellanos/repos/rfd3-ios`
+
+### Summary
+
+M2 — quantization + latency/quality sweep for the MLX RFD3 port. Added weight-only PTQ
+(MLX `mx.quantize`, group_size 64) routed through a `linear()` dispatch (fp32 array vs a `QW`
+quantized-weight object), and swept precision × num_timesteps × n_recycle on the M3 Pro GPU.
+Quality measured as RMSD vs the fp32 result at the **same sampler seed** (identical noise ⇒
+weights are the only variable). Harness: `mlx_port/bench_quant.py`.
+
+### Commands/Analysis
+
+```bash
+cd mlx_port
+python bench_quant.py --steps 20 50 100 200 --recycle 1 2   # sizes + fidelity + full sweep
+```
+
+### Results
+
+Weight sizes (168 M params): fp32 **672 MB** → **int8 190 MB (3.5×, 1.13 B/param)** →
+int4 106 MB (6.4×) → int4-mixed 216 MB.
+
+Per-step fidelity vs fp32 (deterministic): int8 **0.12 Å** / 92% seq; int4 1.33 Å / 16%;
+int4-mixed 0.82 Å / 50%.
+
+Latency (per design, s): int8 ≈ fp32 (±10%) — a memory win, not speed, at 50-mer.
+num_timesteps ~linear (20×2 = 2.2 s … 200×2 = 21.7 s); n_recycle=1 saves ~20%.
+
+int8 rollout drift vs fp32 (same seed): recycle 2 stays **<0.5 Å** at all step counts;
+recycle 1 can jump to a different — still valid (CA-CA ~3.8 Å) — basin (3.6 Å @ 50 steps).
+
+![Quantization frontier](assets/3/quant_frontier.png)
+
+### Conclusion
+
+**int8 weight-only quantization is the deployment recommendation for RFD3**: 190 MB (3.5×
+smaller, trivially fits an 8 GB iPhone), per-step error 0.12 Å, tracks fp32 within ~0.44 Å at
+the production 200×2 setting with all structures valid, and latency-neutral. **int4 does not
+pay off for RFD3** — full int4 drifts ~5 Å (its coordinate-critical adaLN/output/`to_r_update`/
+sequence-head layers cannot tolerate 4-bit and error compounds over ~400 sequential denoiser
+evals), and protecting those layers (int4-mixed) makes the model *larger* than int8. This
+contradicts the SimpleFold "int4 costs a little" result: RFD3 regresses coordinates every step,
+so it is materially more int4-sensitive. Use n_recycle=2 (it stabilizes int8). Caveat:
+RMSD-vs-fp32 is a proxy confounded by sampler chaos; the real metric — designability via
+MPNN + fold self-consistency — remains to be measured (a natural M3 add-on with the already-
+ported LigandMPNN).
+
+### Details
+
+- [Full quantization summary](assets/3/quant_summary.md)
+- [Raw sweep log](assets/3/quant_sweep_raw.txt)
+- Harness: `mlx_port/bench_quant.py`; quant added in `mlx_port/rfd3_mlx.py` (`QW`,
+  `quantize_weights`, `SENSITIVE`)
+
+---
