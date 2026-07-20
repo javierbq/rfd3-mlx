@@ -38,6 +38,7 @@ public func rmsNorm(_ x: MLXArray, _ weight: MLXArray? = nil, eps: Float = RMS_E
 }
 
 @inlinable public func silu(_ x: MLXArray) -> MLXArray { x * sigmoid(x) }
+@inlinable public func relu(_ x: MLXArray) -> MLXArray { maximum(x, MLXArray(Float(0))) }
 
 /// A loaded weight set (safetensors) + convenience lookup.
 public struct Weights {

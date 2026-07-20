@@ -89,5 +89,29 @@ allOK = allOK && dmOK
 print(String(format: "  [%@] %-22@  top1=%.1f%%", dmOK ? "PASS" : "FAIL",
              "dm.sequence_indices" as NSString, dmAgree * 100))
 
+// ---- token_initializer (feats -> init_out) ----
+print("== token_initializer ==")
+let ti = TokenInitializer(w)
+let initOut = ti(feats)
+eval(initOut["Q_L_init"]!, initOut["C_L"]!, initOut["P_LL"]!, initOut["S_I"]!, initOut["Z_II"]!)
+report("init.Q_L_init", initOut["Q_L_init"]!, fix["init.Q_L_init"])
+report("init.C_L", initOut["C_L"]!, fix["init.C_L"])
+report("init.P_LL", initOut["P_LL"]!, fix["init.P_LL"])
+report("init.S_I", initOut["S_I"]!, fix["init.S_I"])
+report("init.Z_II", initOut["Z_II"]!, fix["init.Z_II"])
+
+// ---- full network: feats -> token_initializer -> diffusion_module -> dm_out ----
+print("== full_network (feats -> dm_out) ==")
+let io = ti(feats)
+let (fX, fLogits, fIdx) = dm(fix["Xn"], fix["t"], feats: feats,
+    qLInit: io["Q_L_init"]!, cL0: io["C_L"]!, pLL: io["P_LL"]!, sI0: io["S_I"]!, zII0: io["Z_II"]!,
+    attnIdx: fix["enc.indices"], dtIdx: fix["dt_indices"], caIdx: ca)
+eval(fX, fLogits, fIdx)
+report("full.X_L", fX, fix["dm.X_L"])
+let fAgree = (fIdx .== fix["dm.sequence_indices_I"]).asType(.float32).mean().item(Float.self)
+let fOK = fAgree == 1.0; allOK = allOK && fOK
+print(String(format: "  [%@] %-22@  top1=%.1f%%", fOK ? "PASS" : "FAIL",
+             "full.sequence_indices" as NSString, fAgree * 100))
+
 print(allOK ? "\nRESULT: ALL PASS" : "\nRESULT: FAILURES")
 exit(allOK ? 0 : 1)

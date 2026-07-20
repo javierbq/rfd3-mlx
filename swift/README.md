@@ -4,18 +4,28 @@ Transcription of the validated Python MLX port (`../mlx_port`) to [mlx-swift](ht
 (0.31.6), toward on-device iPad/iPhone. Each block is parity-checked against golden vectors
 exported from the PyTorch oracle.
 
-## Status
-| block | Swift | parity vs oracle |
+## Status — all learned blocks transcribed + verified (Swift vs PyTorch oracle)
+| block | file | parity vs oracle |
 |---|---|---|
-| foundational ops (linear, rmsNorm, silu) | ✅ `Ops.swift` | — |
-| `SequenceHead` | ✅ | logits rel 1.45e-7, indices 100% |
-| `DiffusionTransformer` (18 blocks, 88% of params) | ✅ `DiffusionTransformer.swift` | rel 8.27e-6 |
-| encoder / dtok / decoder / token_init / sampler | ⬜ TODO (mechanical, same API) | |
+| foundational ops (linear, rmsNorm, silu, relu, Transition) | `Ops.swift` | — |
+| `SequenceHead` | `SequenceHead.swift` | logits rel 1.45e-7, indices 100% |
+| `DiffusionTransformer` (18 blocks, 88% params) | `DiffusionTransformer.swift` | rel 8.27e-6 |
+| `LocalAtomTransformer` (encoder, sparse attn) | `DiffusionTransformer.swift` | rel 1.43e-7 |
+| `DiffusionTokenEncoder` (distogram + pairformer) | `TokenEncoder.swift` | S 3.4e-9, Z 3e-7 |
+| `Decoder` (GatedCrossAttention up/down-cast) | `Decoder.swift` | A 6.4e-7, Q 2e-7 |
+| **`DiffusionModule`** (per-step + 2× recycle + self-cond) | `DiffusionModule.swift` | coords 6.9e-6, seq 100% |
+| `TokenInitializer` (embedders, rel-pos, pooling) | `TokenInit.swift` | init_out ≤3e-7 |
+| **full network** feats → dm_out | (composition) | coords 6.9e-6, seq 100% |
+| `create_attention_indices` (geometry) | ⬜ TODO | |
+| EDM sampler loop | ⬜ TODO | |
 | AtomWorks-subset featurizer (Swift) | ⬜ TODO | |
 | iOS app (Xcode + Increased Memory Limit) | ⬜ TODO | |
 
-Swift parity matches the Python MLX port to the same relative error — the transcription is
-mechanical and faithful.
+Every transcribed block matches the Python MLX port / PyTorch oracle to the **same relative
+error** — the transcription is mechanical and faithful. The complete learned model runs in
+Swift from raw features to the per-step denoiser output. Remaining: the geometry
+(`create_attention_indices`), the EDM sampler host loop (both mechanical), then the featurizer
+and the iOS app.
 
 ## Build & run parity (macOS)
 ```bash
