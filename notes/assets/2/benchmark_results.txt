@@ -1,0 +1,39 @@
+RFD3 runtime: MLX vs PyTorch-MPS  (Apple M3 Pro, 50-res unconditional, 200 timesteps x
+n_recycle=2, diffusion_batch_size=1, fp32; warmup + device-synced reps)
+
+Harnesses: bench_runtime.py (torch, full sampler rollout), bench_fair_torch.py (torch,
+nn-only: 200 x diffusion_module fwd, attention indices cached, no sampler/host overhead),
+mlx_port/bench_mlx.py (MLX, --mode full|nn_only).
+
+------------------------------------------------------------------------
+config                                    per design   per step   vs MPS
+------------------------------------------------------------------------
+PyTorch MPS  — full sampler rollout          29.98 s    150 ms    1.00x
+PyTorch MPS  — nn-only (cached indices)      29.04 s    145 ms    1.03x
+MLX GPU      — full (numpy index regen)      22.74 s    114 ms    1.32x
+MLX GPU      — nn-only (cached indices)      15.90 s     80 ms    1.83x   <-- fair backend compare
+------------------------------------------------------------------------
+
+FAIR backend comparison (identical work: 200 denoiser forwards, n_recycle=2, indices
+cached on BOTH, fp32, no sampler/host overhead):
+    MLX 15.90 s  vs  MPS 29.04 s   ->   MLX ~1.83x faster on the same GPU.
+
+Notes / fairness (red-teamed):
+- MPS full vs MPS nn-only differ by only ~0.9 s -> the reference sampler's per-step
+  .cpu() sequence-entropy sync + validation_step post-processing are NOT the bottleneck;
+  MPS time is genuinely the denoiser forward.
+- MLX full carries ~6.8 s of numpy create_attention_indices host round-trip (GPU->CPU->GPU
+  each step) — an implementation artifact, NOT a backend cost. A native-MLX index kernel
+  (like torch's on-GPU cdist/topk, ~1 s) would put MLX end-to-end near ~17 s.
+- Precision parity verified: MPS auto-skips the pairformer force_bfloat16 cast (device==mps
+  guard) and its autocast -> fp32; MLX fp32. No MPS CPU op-fallback (checked with
+  PYTORCH_ENABLE_MPS_FALLBACK=1: no fallback warnings).
+- CFG off (1 network eval/step), allow_realignment off — confirmed from resolved config.
+
+Caveats: single 50-mer, single config, n=3 reps. Mac fp32 numbers do NOT transfer directly
+to iPhone (A-series GPU ~2.5-3.5x smaller; deployment would use fp16/bf16/int8) — on-device
+runtime + peak memory must be measured, not extrapolated.
+
+Bottom line: PyTorch-MPS is macOS-ONLY (no iOS backend), so it was never an iPhone option.
+MLX is the runtime that reaches iPhone/iPad — and on the Mac it is already ~1.8x faster than
+the reference MPS path on pure denoiser compute.

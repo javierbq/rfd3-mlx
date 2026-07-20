@@ -98,3 +98,63 @@ C–N peptide 1.31 Å (sd ≤0.03).
   plan/status: [`../PLAN.md`](../PLAN.md)
 
 ---
+
+## Entry 2 - [2026-07-20]
+
+**Git State**: `0d617d8` | clean
+**Working Directory**: `/Users/jcastellanos/repos/rfd3-ios`
+
+### Summary
+
+Benchmarked RFD3 diffusion runtime: the ported **MLX** implementation vs the **PyTorch-MPS**
+reference, on the same Apple M3 Pro. Motivated by the question "how does MLX compare to MPS?"
+Both timed on the identical problem (50-res unconditional monomer, 200 timesteps × n_recycle=2,
+batch 1, fp32), warmup + device-synced reps. An initial end-to-end comparison was red-teamed
+for fairness (it found the MPS timed region included per-step host syncs and post-processing my
+MLX path skipped, and that the MLX end-to-end number was inflated by a numpy index round-trip);
+this entry reports the corrected, apples-to-apples measurement.
+
+### Commands/Analysis
+
+```bash
+python bench_runtime.py    --device mps --timesteps 200 --recycle 2 --reps 3   # torch MPS, full rollout
+python bench_fair_torch.py --device mps --steps 200 --recycle 2                # torch MPS, nn-only (cached idx)
+cd mlx_port
+python bench_mlx.py --device gpu --mode full    --steps 200 --recycle 2 --reps 3
+python bench_mlx.py --device gpu --mode nn_only --steps 200 --recycle 2 --reps 3
+```
+
+### Results
+
+| config | per design | per step | vs MPS |
+|---|--:|--:|--:|
+| PyTorch MPS — full sampler rollout | 29.98 s | 150 ms | 1.00× |
+| PyTorch MPS — nn-only (cached indices) | 29.04 s | 145 ms | 1.03× |
+| MLX GPU — full (numpy index regen) | 22.74 s | 114 ms | 1.32× |
+| **MLX GPU — nn-only (cached indices)** | **15.90 s** | **80 ms** | **1.83×** |
+
+**Fair backend comparison** (identical work — 200 denoiser forwards, n_recycle=2, attention
+indices cached on both, fp32, no sampler/host overhead): **MLX 15.90 s vs MPS 29.04 s → MLX
+~1.83× faster on the same GPU.** MPS full-vs-nn-only differ by only ~0.9 s, so MPS's time is
+genuinely the denoiser forward (not host/sampler artifacts). MLX's `full` carries ~6.8 s of
+numpy `create_attention_indices` host round-trip — an implementation artifact, not a backend
+cost; a native-MLX index kernel would put MLX end-to-end near ~17 s. Precision parity verified
+(both fp32; no MPS CPU op-fallback, checked with `PYTORCH_ENABLE_MPS_FALLBACK=1`); CFG off
+(1 network eval/step).
+
+### Conclusion
+
+On the M3 Pro, MLX runs RFD3's denoiser ~1.8× faster than the PyTorch-MPS reference on an
+apples-to-apples basis (15.9 vs 29.0 s for 200 steps × 2 recycle, indices cached both sides,
+fp32). Since PyTorch-MPS is macOS-only with no iOS backend, MPS was never an on-device option —
+MLX is the deployment runtime for iPhone/iPad and carries no speed penalty vs the reference on
+Mac (if anything, faster). MLX's end-to-end path currently spends ~6.8 s on a numpy
+attention-index round-trip that a native-MLX/Swift index kernel removes. These are Mac fp32
+numbers; on-device iPhone runtime at fp16/int8 remains to be measured.
+
+### Details
+
+- [Benchmark results + fairness notes](assets/2/benchmark_results.txt)
+- Harnesses: `bench_runtime.py`, `bench_fair_torch.py`, `mlx_port/bench_mlx.py`
+
+---

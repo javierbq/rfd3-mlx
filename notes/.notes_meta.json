@@ -1,13 +1,13 @@
 {
-  "last_entry": 1,
+  "last_entry": 2,
   "current_section": 1,
   "created": "2026-07-20",
   "sections": [
     {
       "file": "notes_section_01.md",
-      "entries": [1, 1],
-      "size_mb": 0.1,
-      "description": "RFD3 → iPhone/iPad port — full network reimplemented in MLX and verified end-to-end vs PyTorch (M0 + M1)"
+      "entries": [1, 2],
+      "size_mb": 0.2,
+      "description": "RFD3 → iPhone/iPad port — full network reimplemented in MLX and verified end-to-end vs PyTorch (M0+M1); MLX-vs-MPS runtime benchmark"
     }
   ]
 }
