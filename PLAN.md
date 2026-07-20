@@ -150,9 +150,18 @@ validates each transcribed block against fixtures exported from the oracle
   CA-CA geometry at seed 0) and faster (200 steps 15.5 s vs 22.7 s — native-GPU indices).
 - ⬜ **AtomWorks-subset featurizer in Swift** (the hard non-NN part: build `feats` from a design
   spec — tokenization, reference conformers/atom14 layout, index tensors). Biggest remaining risk.
-- ⬜ iOS app target (Xcode + Increased Memory Limit entitlement); ship int8 weights (~190 MB) as
-  an on-demand resource; run on **iPad → iPhone**; measure on-device runtime + peak memory
-  (fp16 activations / int8 weights).
+- ✅ **iOS app scaffolded + build-validated** (`swift/project.yml` XcodeGen, `swift/App/`):
+  `RFD3App` SwiftUI generate UI over `RFD3Core`, increased-memory-limit entitlement wired,
+  iPhone+iPad / iOS 17+. `xcodebuild -sdk iphoneos … -skipPackagePluginValidation` (mlx-swift
+  ships a CudaBuild plugin that trips non-interactive validation) → **BUILD SUCCEEDED**; Xcode
+  builds + bundles the Metal lib automatically (`RFD3App.app/mlx-swift_Cmlx.bundle/default.metallib`).
+- ⬜ **Run on device**: copy `rfd3_core.safetensors` into `swift/Resources/`, set signing team +
+  provision the Increased-Memory-Limit capability on the App ID, deploy to the connected iPad/
+  iPhone, tap Generate; measure on-device runtime + peak memory. (Devices are already connected.)
+- ⬜ Ship **int8** weights (~190 MB): export a pre-quantized safetensors and add Swift-side `QW`
+  loading + `quantizedMatmul` dispatch (Python side already proven).
+- ⬜ AtomWorks-subset featurizer in Swift (for arbitrary design specs; app currently uses the
+  bundled example feats).
 - Optional: designability eval (LigandMPNN — already ported — + a fold check) to validate int8 on
   the metric that matters; native-MLX `create_attention_indices` to cut the ~6.8 s/design host
   round-trip.
