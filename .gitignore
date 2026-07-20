@@ -14,3 +14,8 @@ __pycache__/
 !weights/keys.json
 !oracle/*.manifest.json
 !oracle/input_*.json
+
+# swift build artifacts (keep sources + Package.resolved)
+swift/.build/
+swift/DerivedData/
+weights/swift_fixture.safetensors
