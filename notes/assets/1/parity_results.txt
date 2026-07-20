@@ -1,0 +1,29 @@
+RFD3 MLX port — parity suite vs PyTorch oracle (CPU fp32)
+run: cd mlx_port && python parity.py --block all
+oracle arrays: 95 | weight tensors: 807
+
+[PASS] init.Q_L_init          max|d|=0.000e+00  rel=0.00e+00   shape=(700,128)
+[PASS] init.C_L               max|d|=1.907e-06  rel=1.06e-07   shape=(700,128)
+[PASS] init.P_LL              max|d|=1.526e-05  rel=3.14e-07   shape=(700,700,16)
+[PASS] init.S_I               max|d|=3.815e-06  rel=3.04e-07   shape=(50,384)
+[PASS] init.Z_II              max|d|=1.144e-05  rel=2.33e-07   shape=(50,50,128)
+[PASS] attn_indices           exact_elementwise=True  rows_diff=0/700
+[PASS] full.X_L (coords)      max|d|=4.482e-05  rel=6.88e-06   shape=(1,700,3)
+[PASS] full.sequence_logits   max|d|=4.089e-03  rel=4.00e-06   shape=(1,50,32)
+[PASS] full.sequence_indices  top1=100.0%
+[PASS] sequence_head.logits   max|d|=1.526e-04  rel=1.45e-07   shape=(1,50,32)
+[PASS] sequence_head.indices  top1_agreement=100.0%
+[PASS] diffusion_transformer  max|d|=2.142e-02  rel=8.27e-06   shape=(1,50,768)
+[PASS] encoder.out            max|d|=7.629e-06  rel=1.43e-07   shape=(1,700,128)
+[PASS] dtok.S_I               max|d|=5.960e-08  rel=3.38e-09   shape=(1,50,384)
+[PASS] dtok.Z_II              max|d|=9.537e-06  rel=2.97e-07   shape=(1,50,50,128)
+[PASS] decoder.A_I            max|d|=4.902e-04  rel=6.36e-07   shape=(1,50,768)
+[PASS] decoder.Q_L            max|d|=3.815e-05  rel=1.99e-07   shape=(1,700,128)
+[PASS] dm.X_L (coords)        max|d|=5.460e-05  rel=8.38e-06   shape=(1,700,3)
+[PASS] dm.sequence_logits     max|d|=1.093e-02  rel=1.07e-05   shape=(1,50,32)
+[PASS] dm.sequence_indices    top1=100.0%
+
+RESULT: ALL PASS
+
+Note: parity runs MLX on CPU to isolate implementation correctness from Metal-vs-CPU
+fp32 kernel drift. Tolerance: pass if max abs <= 1e-4 OR max relative <= 1e-4.

@@ -1,0 +1,13 @@
+{
+  "last_entry": 1,
+  "current_section": 1,
+  "created": "2026-07-20",
+  "sections": [
+    {
+      "file": "notes_section_01.md",
+      "entries": [1, 1],
+      "size_mb": 0.1,
+      "description": "RFD3 → iPhone/iPad port — full network reimplemented in MLX and verified end-to-end vs PyTorch (M0 + M1)"
+    }
+  ]
+}
