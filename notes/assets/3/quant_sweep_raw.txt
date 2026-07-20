@@ -1,0 +1,29 @@
+=== weight sizes (168M params) ===
+  fp32 :   672.2 MB  (4.00 bytes/param)
+  int8 :   189.7 MB  (1.13 bytes/param)  (481 quantized / 326 fp32)
+  int4 :   105.8 MB  (0.63 bytes/param)  (481 quantized / 326 fp32)
+  int4mix:   215.5 MB  (1.28 bytes/param)  (313 quantized / 494 fp32)
+
+=== fidelity: full-network per-step output vs fp32 (deterministic) ===
+  int8: CA-RMSD vs fp32 0.124 A | max|dcoord| 0.299 | seq agree 92%
+  int4: CA-RMSD vs fp32 1.325 A | max|dcoord| 2.427 | seq agree 16%
+  int4mix: CA-RMSD vs fp32 0.815 A | max|dcoord| 2.394 | seq agree 50%
+
+=== sweep: latency + RMSD-drift-vs-fp32 (same seed) + CA-CA ===
+steps recyc  prec  time(s)  ms/step  RMSDvsfp32 CA-CA mean
+   20     1  fp32     1.55     77.3           -       3.84
+   20     1  int8     1.47     73.7       0.249       3.85
+   20     2  fp32     2.21    110.3           -       3.83
+   20     2  int8     2.04    102.1       0.214       3.84
+   50     1  fp32     4.07     81.4           -       3.82
+   50     1  int8     4.07     81.4       3.646       3.83
+   50     2  fp32     5.84    116.7           -       3.82
+   50     2  int8     5.48    109.5       0.377       3.83
+  100     1  fp32     8.58     85.8           -       3.84
+  100     1  int8     9.94     99.4       3.267       3.82
+  100     2  fp32    12.40    124.0           -       3.82
+  100     2  int8    11.21    112.1       0.475       3.82
+  200     1  fp32    17.45     87.2           -       3.82
+  200     1  int8    18.91     94.6       0.509       3.83
+  200     2  fp32    21.73    108.6           -       3.82
+  200     2  int8    20.38    101.9       0.435       3.82

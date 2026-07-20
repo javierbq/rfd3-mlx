@@ -118,7 +118,26 @@ n_keys for large proteins); per-step index regen currently round-trips to numpy 
 pure-MLX); conditional modes (binder/motif) reuse the same verified net but their AtomWorks
 featurization is a separate port (part of M3).
 
+### ✅ M2 COMPLETE — quantization + latency/quality sweep
+Weight-only PTQ (MLX `mx.quantize`, group_size 64) via `linear()` dispatch; harness
+`mlx_port/bench_quant.py`. Full results: `notes/assets/3/quant_summary.md`.
+- **Sizes (168M):** fp32 672 MB → **int8 190 MB (3.5×, 1.13 B/param)** → int4 106 MB (6.4×).
+- **int8 = recommended default:** per-step fidelity 0.12 Å vs fp32, tracks fp32 within ~0.44 Å
+  at 200×2, all structures valid; latency ≈ fp32 (a *memory* win at 50-mer, not speed).
+- **int4 not worth it for RFD3:** full int4 drifts ~5 Å (coordinate-critical layers can't take
+  4-bit; errors compound over ~400 evals); int4-mixed (protect sensitive layers) is *bigger*
+  than int8 (216 MB). SimpleFold's "int4 costs a little" does NOT transfer — RFD3 regresses
+  coords each step.
+- **Latency levers:** num_timesteps ~linear (20×2=2.2 s … 200×2=21.7 s on M3 Pro); n_recycle=1
+  saves ~20% but hurts int8 stability (recycle=2 keeps int8 drift <0.5 Å; recycle=1 can jump to
+  a different valid basin). iPhone (~2.5–3.5× slower): int8 200×2 ≈ 50–70 s, 20×2 ≈ 5–7 s.
+- Caveat: RMSD-vs-fp32 is a proxy (confounded by sampler chaos); true designability
+  (MPNN+fold self-consistency) is a downstream eval, not measured.
+
 ## Next
-- **M2** — quantization (int8/int4) + latency/quality sweep (num_timesteps × n_recycle).
-- **M3** — transcribe `mlx_port/*.py` → mlx-swift; port the AtomWorks-subset featurizer to Swift;
-  build the iOS app (Increased Memory Limit); run on iPad → iPhone.
+- **M3** — transcribe `mlx_port/*.py` → mlx-swift (shared API); port the AtomWorks-subset
+  featurizer to Swift; ship int8 weights (~190 MB) as an on-demand resource; iOS app with the
+  Increased Memory Limit entitlement; run on iPad → iPhone (measure on-device runtime + peak
+  memory at fp16 activations / int8 weights). Optional: a designability eval (LigandMPNN — already
+  ported — + a fold check) to validate int8 quality on the metric that matters; native-MLX
+  `create_attention_indices` to cut the ~6.8 s/design host round-trip.

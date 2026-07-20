@@ -30,12 +30,76 @@ import mlx.core as mx
 # ----------------------------------------------------------------------------
 # Foundational ops (match rfd3.model.layers.layer_utils)
 # ----------------------------------------------------------------------------
+class QW:
+    """A weight-only quantized Linear weight (MLX mx.quantize). Holds packed weight,
+    per-group scales/biases. Consumed by linear() via mx.quantized_matmul."""
+    __slots__ = ("wq", "scales", "biases", "bits", "gs", "shape")
+
+    def __init__(self, wq, scales, biases, bits, gs, shape):
+        self.wq, self.scales, self.biases = wq, scales, biases
+        self.bits, self.gs, self.shape = bits, gs, shape
+
+    def nbytes(self):
+        return int(self.wq.nbytes + self.scales.nbytes + self.biases.nbytes)
+
+
 def linear(x, w, b=None):
-    """nn.Linear: weight [out, in], y = x @ w.T (+ b)."""
-    y = x @ w.T
+    """nn.Linear: weight [out, in], y = x @ w.T (+ b). Dispatches on fp32 array vs QW."""
+    if isinstance(w, QW):
+        s = x.shape
+        x2 = x.reshape(-1, s[-1]) if x.ndim != 2 else x        # quantized_matmul: 2-D lhs
+        y = mx.quantized_matmul(x2, w.wq, w.scales, w.biases,
+                                transpose=True, group_size=w.gs, bits=w.bits)
+        y = y.reshape(*s[:-1], -1) if x.ndim != 2 else y
+    else:
+        y = x @ w.T
     if b is not None:
         y = y + b
     return y
+
+
+# weight keys consumed via direct '@ .T' or otherwise unsafe to quantize are excluded;
+# everything else with in_features % group_size == 0 is quantized (weight-only PTQ).
+# coordinate/sequence-critical layers to keep in fp32 under mixed-precision quant:
+# the adaLN-Zero gates + biases, per-layer output gate, pair-bias proj, the coordinate
+# readout, and the sequence head. (Rationale: feasibility report + SimpleFold PTQ.)
+SENSITIVE = ("to_r_update", "sequence_head", "linear_output_project",
+             ".to_gain.", ".to_bias.", ".to_b.")
+
+
+def quantize_weights(w, bits, group_size=64, keep_fp32=()):
+    """Return a new weight dict with 2D Linear weights (in%gs==0) replaced by QW.
+    Small / non-divisible weights, and any key containing a `keep_fp32` substring,
+    stay fp32 (weight-only PTQ, like SimpleFold)."""
+    if bits is None:
+        return dict(w)
+    out = {}
+    n_q = n_fp = 0
+    for k, v in w.items():
+        sens = any(s in k for s in keep_fp32)
+        quant = (not sens and v.ndim == 2 and v.shape[1] % group_size == 0
+                 and v.shape[1] >= group_size and v.dtype == mx.float32)
+        if quant:
+            try:
+                wq, scales, biases = mx.quantize(v, group_size=group_size, bits=bits)
+                out[k] = QW(wq, scales, biases, bits, group_size, tuple(v.shape))
+                n_q += 1
+                continue
+            except Exception:
+                pass
+        out[k] = v
+        n_fp += 1
+    out["__quant_meta__"] = {"bits": bits, "gs": group_size, "n_quant": n_q, "n_fp": n_fp}
+    return out
+
+
+def weight_bytes(w):
+    tot = 0
+    for k, v in w.items():
+        if k == "__quant_meta__":
+            continue
+        tot += v.nbytes() if isinstance(v, QW) else int(v.nbytes)
+    return tot
 
 
 # torch nn.RMSNorm(eps=None) uses finfo(float32).eps

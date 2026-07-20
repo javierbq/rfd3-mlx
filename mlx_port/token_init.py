@@ -25,7 +25,7 @@ class OneDFeatureEmbedder:
     def __call__(self, fx, L):
         out = None
         for f, W in self.emb.items():
-            e = fx[f].reshape(L, -1) @ W.T             # collapse(x, L) then Linear
+            e = linear(fx[f].reshape(L, -1), W)             # collapse(x, L) then Linear
             out = e if out is None else out + e
         return out
 
@@ -44,8 +44,8 @@ class SinusoidalDistEmbed:
         freq = mx.exp(-mx.log(mx.array(10000.0)) * mx.arange(self.nf).astype(mx.float32) / self.nf)
         ang = dist[..., None] * freq
         sc = mx.concatenate([mx.sin(ang), mx.cos(ang)], axis=-1)
-        P = (sc @ self.proj.T) * vmask
-        P = P + (vmask.astype(mx.float32) @ self.pvm.T) * vmask
+        P = linear(sc, self.proj) * vmask
+        P = P + linear(vmask.astype(mx.float32), self.pvm) * vmask
         return P
 
 
@@ -60,8 +60,8 @@ class PositionPairDistEmbedder:
         D = ref_pos[..., :, None, :] - ref_pos[..., None, :, :]
         norm = mx.clip(mx.sum(D * D, axis=-1, keepdims=True), 1e-6, None)
         inv = 1.0 / (1.0 + norm)
-        P = (inv @ self.pid.T) * vmask
-        P = P + (vmask.astype(mx.float32) @ self.pvm.T) * vmask
+        P = linear(inv, self.pid) * vmask
+        P = P + linear(vmask.astype(mx.float32), self.pvm) * vmask
         return P
 
 
@@ -93,7 +93,7 @@ class RelPosEncoding:
         A_relchain = np.eye(2 * s + 2)[d_chain]
         cat = np.concatenate(
             [A_relpos, A_reltok, same_ent[..., None].astype(np.float64), A_relchain], axis=-1)
-        return mx.array(cat.astype("float32")) @ self.lin.T
+        return linear(mx.array(cat.astype("float32")), self.lin)
 
 
 def pairwise_mean_pool_atom14(P, I):
@@ -147,7 +147,7 @@ class TokenInitializer:
         Z = linear(S, self.zi)[:, :, None, :] + linear(S, self.zj)[:, None, :, :]
         Z = Z + self.rpe(feats)[None]
         tb = mx.array(np.asarray(feats["token_bonds"]).astype("float32"))[None, :, :, None]
-        Z = Z + (tb @ self.ptb.T)
+        Z = Z + linear(tb, self.ptb)
         uid_ca = mx.take(mx.array(np.asarray(feats["ref_space_uid"]).astype("float32")), ca, axis=0)
         vmask_tok = (uid_ca[:, None] == uid_ca[None, :])[..., None]
         refpos_ca = mx.take(mx.array(np.asarray(feats["ref_pos"]).astype("float32")), ca, axis=0)
@@ -181,5 +181,5 @@ class TokenInitializer:
             pm = linear(relu(pm), W)
         P = P + pm
         pooled = pairwise_mean_pool_atom14(linear(P, self.process_pll), I)
-        Z = Z + (pooled @ self.project_pll.T)[None]
+        Z = Z + linear(pooled, self.project_pll)[None]
         return {"Q_L_init": Q_L_init, "C_L": C_L, "P_LL": P, "S_I": S[0], "Z_II": Z[0]}
