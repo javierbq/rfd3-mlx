@@ -85,8 +85,13 @@ estimate. Remaining work is productionization — int8/int4 quantization + a ste
 latency sweep (M2), then transcription to mlx-swift with a Swift AtomWorks-subset featurizer for
 on-device deployment (M3).
 
+Backbone bond geometry of the generated structure (all within ideal ranges — a chemically
+valid backbone, not just plausible CA spacing): N–CA 1.46 Å, CA–C 1.52 Å, C=O 1.24 Å,
+C–N peptide 1.31 Å (sd ≤0.03).
+
 ### Details
 
+- [Generated structure (PDB, 250 atoms N/CA/C/O/CB × 50 res)](assets/1/generated_structure.pdb)
 - [Full parity table](assets/1/parity_results.txt)
 - [Detailed log: environment, commands, findings, caveats](assets/1/details.md)
 - Feasibility background: [`../RFD3-iOS-feasibility.md`](../RFD3-iOS-feasibility.md);
