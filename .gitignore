@@ -19,3 +19,4 @@ __pycache__/
 swift/.build/
 swift/DerivedData/
 weights/swift_fixture.safetensors
+weights/swift_generated.pdb

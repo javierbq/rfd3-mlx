@@ -113,5 +113,14 @@ let fOK = fAgree == 1.0; allOK = allOK && fOK
 print(String(format: "  [%@] %-22@  top1=%.1f%%", fOK ? "PASS" : "FAIL",
              "full.sequence_indices" as NSString, fAgree * 100))
 
+// ---- create_attention_indices (geometry) ----
+print("== create_attention_indices ==")
+let ai = createAttentionIndices(feats, nKeys: 128, nSeq: 2, X: fix["Xn"])
+eval(ai)
+let aiAgree = (ai .== fix["enc.indices"]).asType(.float32).mean().item(Float.self)
+let aiOK = aiAgree == 1.0; allOK = allOK && aiOK
+print(String(format: "  [%@] %-22@  elementwise agree=%.2f%%", aiOK ? "PASS" : "FAIL",
+             "attn_indices" as NSString, aiAgree * 100))
+
 print(allOK ? "\nRESULT: ALL PASS" : "\nRESULT: FAILURES")
 exit(allOK ? 0 : 1)
