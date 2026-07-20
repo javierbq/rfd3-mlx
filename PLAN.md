@@ -140,11 +140,14 @@ validates each transcribed block against fixtures exported from the oracle
 (`mlx_port/export_swift_fixture.py`).
 - ✅ Toolchain: `swift build` clean on Mac; metallib workaround for the CLI documented
   (`swift/README.md`); Xcode bundles it automatically for the app.
-- ✅ Foundational ops (`Ops.swift`) + **`SequenceHead`** (rel 1.45e-7, indices 100%) +
-  **`DiffusionTransformer`** (18 blocks, 88% of params; rel 8.27e-6) — Swift matches the
-  Python port / oracle to the same relative error. Transcription confirmed mechanical.
-- ⬜ Remaining Swift transcription (same API, mechanical): encoder, diffusion_token_encoder,
-  decoder, token_initializer, diffusion-module glue, EDM sampler.
+- ✅ **Full network transcribed + verified in Swift** (`swift/Sources/RFD3Core/`, ~790 LOC):
+  Ops, SequenceHead, DiffusionTransformer, encoder, DiffusionTokenEncoder, Decoder,
+  DiffusionModule (per-step + recycle), TokenInitializer, create_attention_indices — every block
+  matches the oracle at the same rel error as Python (full network feats→dm_out coords 6.9e-6,
+  seq 100%; attn indices 100% elementwise).
+- ✅ **Standalone Swift generator (`rfd3-gen`)**: feats → TokenInitializer → EDM sampler →
+  valid PDB, entirely in mlx-swift. **Bit-identical to the Python generator** (same seq +
+  CA-CA geometry at seed 0) and faster (200 steps 15.5 s vs 22.7 s — native-GPU indices).
 - ⬜ **AtomWorks-subset featurizer in Swift** (the hard non-NN part: build `feats` from a design
   spec — tokenization, reference conformers/atom14 layout, index tensors). Biggest remaining risk.
 - ⬜ iOS app target (Xcode + Increased Memory Limit entitlement); ship int8 weights (~190 MB) as
