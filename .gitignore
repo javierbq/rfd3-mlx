@@ -1,0 +1,16 @@
+# Large binary artifacts — reproducible from source, not tracked
+checkpoints/
+weights/*.safetensors
+weights/*.pt
+oracle/*.npz
+oracle/out/
+.venv/
+*.log
+*.pid
+__pycache__/
+*.pyc
+
+# keep manifests / small metadata
+!weights/keys.json
+!oracle/*.manifest.json
+!oracle/input_*.json

@@ -1,0 +1,69 @@
+"""
+create_attention_indices (block_utils) — coordinate-based sparse-attention neighbor
+selection. Pure geometry (no weights); implemented in numpy for exact integer ops.
+Verified against the captured atom-level attn indices in parity.py.
+"""
+import numpy as np
+
+
+def build_index_mask(tok_idx, n_seq_neighbours, k_max, base_mask=None):
+    L = tok_idx.shape[0]
+    k_max = min(k_max, L)
+    I = int(tok_idx.max()) + 1
+    n_atoms_per_token = np.bincount(tok_idx, minlength=I).astype(np.float64)
+    tok = np.arange(I)
+    token_diff = np.abs(tok[:, None] - tok[None, :])
+    atom = np.arange(L)
+    atom_diff = np.abs(atom[:, None] - atom[None, :])
+    token_mask = token_diff <= n_seq_neighbours                    # [I,I]
+    mask = token_mask[tok_idx[:, None], tok_idx[None, :]]          # [L,L]
+    mask = mask & (atom_diff <= (k_max // 2))
+    # exclude partially-included tokens
+    n_query_per_token = np.zeros((L, I))
+    np.add.at(n_query_per_token, (np.arange(L)[:, None], tok_idx[None, :]), mask.astype(np.float64))
+    fully_included = n_query_per_token == n_atoms_per_token[None, :]   # [L,I]
+    n_atoms_fi = np.zeros((I, I))
+    np.add.at(n_atoms_fi, tok_idx, fully_included.astype(np.float64))
+    full_token_mask = n_atoms_fi == n_atoms_per_token[:, None]        # [I,I]
+    full_token_mask = full_token_mask[tok_idx[:, None], tok_idx[None, :]]
+    mask = mask & full_token_mask
+    if base_mask is not None:
+        mask = mask & base_mask
+    return mask
+
+
+def extend_index_mask_with_neighbours(mask, D_LL, k):
+    L = D_LL.shape[0]
+    k = min(k, L)
+    inf = np.inf
+    all_idx_row = np.broadcast_to(np.arange(L)[None, :], (L, L))
+    idxs = np.where(mask, all_idx_row, inf)
+    idxs = np.sort(idxs, axis=1)[:, :k]                            # forced first
+    Dm = np.where(mask, inf, D_LL)
+    filler = np.argsort(Dm, axis=-1, kind="stable")[:, :k]        # k nearest (excl. masked)
+    filler = filler[:, ::-1]                                       # best last
+    to_fill = idxs == inf
+    idxs = np.where(to_fill, filler, idxs)
+    return idxs.astype(np.int64)
+
+
+def get_sparse_attention_indices(tok_idx, D_LL, n_seq_neighbours, k_max, base_mask=None):
+    mask = build_index_mask(tok_idx, n_seq_neighbours, k_max, base_mask)
+    idxs = extend_index_mask_with_neighbours(mask, D_LL, k_max)
+    idxs = np.sort(idxs, axis=-1)
+    return idxs
+
+
+def create_attention_indices(feats, n_attn_keys, n_attn_seq_neighbours, X_L, tok_idx=None):
+    """Returns [1, L, k] int neighbor indices. Single-chain path (get_sparse)."""
+    tok_idx = np.asarray(feats["atom_to_token_map"] if tok_idx is None else tok_idx).astype(np.int64)
+    X = np.asarray(X_L).astype(np.float64)
+    if X.ndim == 3:
+        X = X[0]
+    D = np.linalg.norm(X[:, None, :] - X[None, :, :], axis=-1)     # [L,L]
+    L = tok_idx.shape[0]
+    upm = np.asarray(feats["unindexing_pair_mask"])
+    base_mask = ~upm[tok_idx[:, None], tok_idx[None, :]]           # [L,L]
+    k_actual = min(n_attn_keys, L)
+    idxs = get_sparse_attention_indices(tok_idx, D, n_attn_seq_neighbours, k_actual, base_mask)
+    return idxs[None]                                              # [1,L,k]

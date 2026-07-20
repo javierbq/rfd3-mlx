@@ -1,0 +1,5377 @@
+{
+  "which": "model (raw)",
+  "n_tensors": 807,
+  "n_scalars": 0,
+  "n_params": 168040050,
+  "tensors": {
+    "token_initializer.atom_1d_embedder_1.embedders.ref_atom_name_chars.weight": {
+      "shape": [
+        384,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_1.embedders.ref_element.weight": {
+      "shape": [
+        384,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_1.embedders.ref_charge.weight": {
+      "shape": [
+        384,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_1.embedders.ref_mask.weight": {
+      "shape": [
+        384,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_1.embedders.ref_is_motif_atom_with_fixed_coord.weight": {
+      "shape": [
+        384,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_1.embedders.ref_is_motif_atom_unindexed.weight": {
+      "shape": [
+        384,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_1.embedders.has_zero_occupancy.weight": {
+      "shape": [
+        384,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_1.embedders.ref_pos.weight": {
+      "shape": [
+        384,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_1.embedders.ref_atomwise_rasa.weight": {
+      "shape": [
+        384,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_1.embedders.active_donor.weight": {
+      "shape": [
+        384,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_1.embedders.active_acceptor.weight": {
+      "shape": [
+        384,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_1.embedders.is_atom_level_hotspot.weight": {
+      "shape": [
+        384,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_2.embedders.ref_atom_name_chars.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_2.embedders.ref_element.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_2.embedders.ref_charge.weight": {
+      "shape": [
+        128,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_2.embedders.ref_mask.weight": {
+      "shape": [
+        128,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_2.embedders.ref_is_motif_atom_with_fixed_coord.weight": {
+      "shape": [
+        128,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_2.embedders.ref_is_motif_atom_unindexed.weight": {
+      "shape": [
+        128,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_2.embedders.has_zero_occupancy.weight": {
+      "shape": [
+        128,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_2.embedders.ref_pos.weight": {
+      "shape": [
+        128,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_2.embedders.ref_atomwise_rasa.weight": {
+      "shape": [
+        128,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_2.embedders.active_donor.weight": {
+      "shape": [
+        128,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_2.embedders.active_acceptor.weight": {
+      "shape": [
+        128,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.atom_1d_embedder_2.embedders.is_atom_level_hotspot.weight": {
+      "shape": [
+        128,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.token_1d_embedder.embedders.ref_motif_token_type.weight": {
+      "shape": [
+        384,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.token_1d_embedder.embedders.restype.weight": {
+      "shape": [
+        384,
+        32
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.token_1d_embedder.embedders.ref_plddt.weight": {
+      "shape": [
+        384,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.token_1d_embedder.embedders.is_non_loopy.weight": {
+      "shape": [
+        384,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.downcast_atom.gca.ln_q.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.downcast_atom.gca.ln_kv.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.downcast_atom.gca.to_q.weight": {
+      "shape": [
+        128,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.downcast_atom.gca.to_k.weight": {
+      "shape": [
+        128,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.downcast_atom.gca.to_v.weight": {
+      "shape": [
+        128,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.downcast_atom.gca.to_g.0.weight": {
+      "shape": [
+        128,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.downcast_atom.gca.to_out.0.weight": {
+      "shape": [
+        384,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.downcast_atom.gca.to_out.0.bias": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.downcast_atom.gca.k_norm.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.downcast_atom.gca.q_norm.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_post_token.layer_norm_1.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_post_token.linear_1.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_post_token.linear_2.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_post_token.linear_3.weight": {
+      "shape": [
+        384,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_post_atom.layer_norm_1.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_post_atom.linear_1.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_post_atom.linear_2.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_post_atom.linear_3.weight": {
+      "shape": [
+        384,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.process_s_init.0.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.process_s_init.1.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.to_z_init_i.weight": {
+      "shape": [
+        128,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.to_z_init_j.weight": {
+      "shape": [
+        128,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.relative_position_encoding.linear.weight": {
+      "shape": [
+        128,
+        141
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.relative_position_encoding2.linear.weight": {
+      "shape": [
+        128,
+        141
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.process_token_bonds.weight": {
+      "shape": [
+        128,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.process_z_init.0.weight": {
+      "shape": [
+        256
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.process_z_init.1.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_1.0.layer_norm_1.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_1.0.linear_1.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_1.0.linear_2.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_1.0.linear_3.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_1.1.layer_norm_1.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_1.1.linear_1.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_1.1.linear_2.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transition_1.1.linear_3.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.ref_pos_embedder_tok.process_inverse_dist.weight": {
+      "shape": [
+        128,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.ref_pos_embedder_tok.process_valid_mask.weight": {
+      "shape": [
+        128,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.z_transition.layer_norm_1.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.z_transition.linear_1.weight": {
+      "shape": [
+        512,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.z_transition.linear_2.weight": {
+      "shape": [
+        512,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.z_transition.linear_3.weight": {
+      "shape": [
+        128,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.s_transition.layer_norm_1.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.s_transition.linear_1.weight": {
+      "shape": [
+        1536,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.s_transition.linear_2.weight": {
+      "shape": [
+        1536,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.s_transition.linear_3.weight": {
+      "shape": [
+        384,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.attention_pair_bias.to_q.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.attention_pair_bias.to_q.bias": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.attention_pair_bias.to_k.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.attention_pair_bias.to_k.ln.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.attention_pair_bias.to_v.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.attention_pair_bias.to_v.ln.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.attention_pair_bias.to_a.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.attention_pair_bias.ln_0.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.0.attention_pair_bias.ln_1.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.z_transition.layer_norm_1.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.z_transition.linear_1.weight": {
+      "shape": [
+        512,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.z_transition.linear_2.weight": {
+      "shape": [
+        512,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.z_transition.linear_3.weight": {
+      "shape": [
+        128,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.s_transition.layer_norm_1.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.s_transition.linear_1.weight": {
+      "shape": [
+        1536,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.s_transition.linear_2.weight": {
+      "shape": [
+        1536,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.s_transition.linear_3.weight": {
+      "shape": [
+        384,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.attention_pair_bias.to_q.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.attention_pair_bias.to_q.bias": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.attention_pair_bias.to_k.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.attention_pair_bias.to_k.ln.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.attention_pair_bias.to_v.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.attention_pair_bias.to_v.ln.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.attention_pair_bias.to_a.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.attention_pair_bias.ln_0.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.transformer_stack.1.attention_pair_bias.ln_1.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.process_s_trunk.0.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.process_s_trunk.1.weight": {
+      "shape": [
+        128,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.process_single_l.1.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.process_single_m.1.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.process_z.0.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.process_z.1.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.motif_pos_embedder.output_proj.weight": {
+      "shape": [
+        16,
+        64
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.motif_pos_embedder.process_valid_mask.weight": {
+      "shape": [
+        16,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.ref_pos_embedder.process_inverse_dist.weight": {
+      "shape": [
+        16,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.ref_pos_embedder.process_valid_mask.weight": {
+      "shape": [
+        16,
+        1
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.pair_mlp.1.weight": {
+      "shape": [
+        16,
+        16
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.pair_mlp.3.weight": {
+      "shape": [
+        16,
+        16
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.pair_mlp.5.weight": {
+      "shape": [
+        16,
+        16
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.process_pll.weight": {
+      "shape": [
+        16,
+        16
+      ],
+      "dtype": "float32"
+    },
+    "token_initializer.project_pll.weight": {
+      "shape": [
+        128,
+        16
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.process_r.weight": {
+      "shape": [
+        128,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.to_r_update.0.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.to_r_update.1.weight": {
+      "shape": [
+        3,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.sequence_head.valid_out_mask": {
+      "shape": [
+        32
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.sequence_head.linear.weight": {
+      "shape": [
+        32,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.sequence_head.linear.bias": {
+      "shape": [
+        32
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.fourier_embedding.0.w": {
+      "shape": [
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.fourier_embedding.0.b": {
+      "shape": [
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.fourier_embedding.1.w": {
+      "shape": [
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.fourier_embedding.1.b": {
+      "shape": [
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.process_n.0.0.weight": {
+      "shape": [
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.process_n.0.1.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.process_n.1.0.weight": {
+      "shape": [
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.process_n.1.1.weight": {
+      "shape": [
+        384,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_c.gca.ln_q.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_c.gca.ln_kv.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_c.gca.to_q.weight": {
+      "shape": [
+        128,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_c.gca.to_k.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_c.gca.to_v.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_c.gca.to_g.0.weight": {
+      "shape": [
+        128,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_c.gca.to_out.0.weight": {
+      "shape": [
+        384,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_c.gca.to_out.0.bias": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_c.gca.k_norm.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_c.gca.q_norm.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_q.process_s.0.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_q.process_s.1.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_q.gca.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_q.gca.ln_kv.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_q.gca.to_q.weight": {
+      "shape": [
+        128,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_q.gca.to_k.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_q.gca.to_v.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_q.gca.to_g.0.weight": {
+      "shape": [
+        128,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_q.gca.to_out.0.weight": {
+      "shape": [
+        768,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_q.gca.to_out.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_q.gca.k_norm.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.downcast_q.gca.q_norm.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.process_a.linear.weight": {
+      "shape": [
+        768,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.process_c.0.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.process_c.1.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.attention_pair_bias.to_q.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.attention_pair_bias.to_k.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.attention_pair_bias.to_v.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.attention_pair_bias.to_b.weight": {
+      "shape": [
+        4,
+        16
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.attention_pair_bias.to_o.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.transition_block.linear_1.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.transition_block.linear_2.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.0.transition_block.linear_3.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.attention_pair_bias.to_q.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.attention_pair_bias.to_k.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.attention_pair_bias.to_v.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.attention_pair_bias.to_b.weight": {
+      "shape": [
+        4,
+        16
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.attention_pair_bias.to_o.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.transition_block.linear_1.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.transition_block.linear_2.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.1.transition_block.linear_3.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.attention_pair_bias.to_q.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.attention_pair_bias.to_k.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.attention_pair_bias.to_v.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.attention_pair_bias.to_b.weight": {
+      "shape": [
+        4,
+        16
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.attention_pair_bias.to_o.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.transition_block.linear_1.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.transition_block.linear_2.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.encoder.blocks.2.transition_block.linear_3.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_1.0.layer_norm_1.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_1.0.linear_1.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_1.0.linear_2.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_1.0.linear_3.weight": {
+      "shape": [
+        384,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_1.1.layer_norm_1.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_1.1.linear_1.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_1.1.linear_2.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_1.1.linear_3.weight": {
+      "shape": [
+        384,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.process_z.0.weight": {
+      "shape": [
+        258
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.process_z.1.weight": {
+      "shape": [
+        128,
+        258
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_2.0.layer_norm_1.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_2.0.linear_1.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_2.0.linear_2.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_2.0.linear_3.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_2.1.layer_norm_1.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_2.1.linear_1.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_2.1.linear_2.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.transition_2.1.linear_3.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.z_transition.layer_norm_1.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.z_transition.linear_1.weight": {
+      "shape": [
+        512,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.z_transition.linear_2.weight": {
+      "shape": [
+        512,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.z_transition.linear_3.weight": {
+      "shape": [
+        128,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.s_transition.layer_norm_1.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.s_transition.linear_1.weight": {
+      "shape": [
+        1536,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.s_transition.linear_2.weight": {
+      "shape": [
+        1536,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.s_transition.linear_3.weight": {
+      "shape": [
+        384,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.attention_pair_bias.to_q.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.attention_pair_bias.to_q.bias": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.attention_pair_bias.to_k.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.attention_pair_bias.to_k.ln.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.attention_pair_bias.to_v.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.attention_pair_bias.to_v.ln.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.attention_pair_bias.to_a.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.attention_pair_bias.ln_0.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.0.attention_pair_bias.ln_1.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.z_transition.layer_norm_1.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.z_transition.linear_1.weight": {
+      "shape": [
+        512,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.z_transition.linear_2.weight": {
+      "shape": [
+        512,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.z_transition.linear_3.weight": {
+      "shape": [
+        128,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.s_transition.layer_norm_1.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.s_transition.linear_1.weight": {
+      "shape": [
+        1536,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.s_transition.linear_2.weight": {
+      "shape": [
+        1536,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.s_transition.linear_3.weight": {
+      "shape": [
+        384,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.attention_pair_bias.to_q.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.attention_pair_bias.to_q.bias": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.attention_pair_bias.to_k.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.attention_pair_bias.to_k.ln.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.attention_pair_bias.to_v.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.attention_pair_bias.to_v.ln.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.attention_pair_bias.to_a.weight": {
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.attention_pair_bias.ln_0.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_token_encoder.pairformer_stack.1.attention_pair_bias.ln_1.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.0.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.1.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.2.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.3.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.4.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.5.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.6.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.7.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.8.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.9.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.10.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.11.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.12.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.13.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.14.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.15.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.16.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.attention_pair_bias.to_q.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.attention_pair_bias.to_k.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.attention_pair_bias.to_v.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.attention_pair_bias.to_b.weight": {
+      "shape": [
+        16,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.attention_pair_bias.to_o.weight": {
+      "shape": [
+        768,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.transition_block.linear_1.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.transition_block.linear_2.weight": {
+      "shape": [
+        1536,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.diffusion_transformer.blocks.17.transition_block.linear_3.weight": {
+      "shape": [
+        768,
+        1536
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.0.gca.ln_q.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.0.gca.ln_kv.weight": {
+      "shape": [
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.0.gca.to_q.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.0.gca.to_k.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.0.gca.to_v.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.0.gca.to_g.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.0.gca.to_out.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.0.gca.to_out.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.0.gca.k_norm.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.0.gca.q_norm.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.1.gca.ln_q.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.1.gca.ln_kv.weight": {
+      "shape": [
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.1.gca.to_q.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.1.gca.to_k.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.1.gca.to_v.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.1.gca.to_g.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.1.gca.to_out.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.1.gca.to_out.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.1.gca.k_norm.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.1.gca.q_norm.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.2.gca.ln_q.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.2.gca.ln_kv.weight": {
+      "shape": [
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.2.gca.to_q.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.2.gca.to_k.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.2.gca.to_v.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.2.gca.to_g.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.2.gca.to_out.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.2.gca.to_out.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.2.gca.k_norm.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.upcast.2.gca.q_norm.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.attention_pair_bias.to_q.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.attention_pair_bias.to_k.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.attention_pair_bias.to_v.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.attention_pair_bias.to_b.weight": {
+      "shape": [
+        4,
+        16
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.attention_pair_bias.to_o.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.transition_block.linear_1.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.transition_block.linear_2.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.0.transition_block.linear_3.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.attention_pair_bias.to_q.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.attention_pair_bias.to_k.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.attention_pair_bias.to_v.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.attention_pair_bias.to_b.weight": {
+      "shape": [
+        4,
+        16
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.attention_pair_bias.to_o.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.transition_block.linear_1.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.transition_block.linear_2.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.1.transition_block.linear_3.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.attention_pair_bias.to_q.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.attention_pair_bias.to_k.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.attention_pair_bias.to_v.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.attention_pair_bias.to_b.weight": {
+      "shape": [
+        4,
+        16
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.attention_pair_bias.to_g.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.attention_pair_bias.ln_q.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.attention_pair_bias.ln_k.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.attention_pair_bias.to_o.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.attention_pair_bias.ada_ln_1.ln_s.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.attention_pair_bias.ada_ln_1.to_gain.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.attention_pair_bias.ada_ln_1.to_gain.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.attention_pair_bias.ada_ln_1.to_bias.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.attention_pair_bias.linear_output_project.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.attention_pair_bias.linear_output_project.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.transition_block.ada_ln.ln_s.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.transition_block.ada_ln.to_gain.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.transition_block.ada_ln.to_gain.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.transition_block.ada_ln.to_bias.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.transition_block.linear_1.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.transition_block.linear_2.weight": {
+      "shape": [
+        256,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.transition_block.linear_output_project.0.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.transition_block.linear_output_project.0.bias": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.atom_transformer.2.transition_block.linear_3.weight": {
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.downcast.process_s.0.weight": {
+      "shape": [
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.downcast.process_s.1.weight": {
+      "shape": [
+        768,
+        384
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.downcast.gca.ln_q.weight": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.downcast.gca.ln_kv.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.downcast.gca.to_q.weight": {
+      "shape": [
+        128,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.downcast.gca.to_k.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.downcast.gca.to_v.weight": {
+      "shape": [
+        128,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.downcast.gca.to_g.0.weight": {
+      "shape": [
+        128,
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.downcast.gca.to_out.0.weight": {
+      "shape": [
+        768,
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.downcast.gca.to_out.0.bias": {
+      "shape": [
+        768
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.downcast.gca.k_norm.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    },
+    "diffusion_module.decoder.downcast.gca.q_norm.weight": {
+      "shape": [
+        128
+      ],
+      "dtype": "float32"
+    }
+  }
+}

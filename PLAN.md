@@ -1,0 +1,124 @@
+# RFD3 → iPhone/iPad — implementation plan
+
+Goal: run **RFdiffusion3 (336M-param all-atom diffusion)** on-device (iPad first, then
+iPhone) via **MLX-Swift**, int8-quantized. Strategy mirrors the validated
+`../proteinmpnn-ios` port: **prove parity in Python before writing Swift.**
+
+Background & rationale: `../RFD3-iOS-feasibility.md`.
+
+## Why this is tractable
+- Triangle attention/multiplication are **OFF** in RFD3's production config (the expensive
+  AF3 ops are absent).
+- **No pLM/MSA** dependency — the whole model is 336M params (int8 ≈ 390 MB).
+- Latency is the constraint but **tunable**: `num_timesteps` (200) and `n_recycle` (2) are
+  inference-time knobs; runtime is linear in steps.
+- We already own the MLX + iOS toolchain (SimpleFold bench, MPNN port).
+
+## Milestones
+
+### M0 — Reference oracle (PyTorch)  ← in progress
+Run RFD3 on a small design and capture golden fixtures:
+- Post-AtomWorks feature dict `f` (the model input), the sampled noise + RNG seed.
+- Per-block intermediate tensors (token initializer out, encoder out, per-recycle
+  `S_I/Z_II`, transformer out, decoder out, `X_out`, `sequence_logits`).
+- Final coordinates + sequence for a deterministic seed.
+Output: `oracle/oracle_<name>.npz` + a JSON manifest of shapes/dtypes.
+Gate: RFD3 runs end-to-end locally; fixtures reproducible across runs at fixed seed.
+
+### M1 — Python-MLX parity (blocked by M0)
+- Weight conversion: strip optimizer state (2.69 GB → 1.34 GB), map ~1616 PyTorch tensor
+  names/layouts → MLX, save safetensors.
+- Reimplement the forward in MLX: token initializer, atom encoder/decoder (local gather
+  attention), diffusion token encoder, 18-block diffusion transformer, decoder, sequence
+  head; EDM sampler + recycle loops on host.
+- Validate: single denoiser step per-block ≤ ~1e-4 vs oracle; then full rollout structure
+  match (allowing RNG-path differences — use captured noise to make it deterministic).
+
+### M2 — Quant + latency/quality sweep (blocked by M1)
+- `nn.quantize` int8/int4 weight-only, group_size 64. **Keep fp32:** geometry/index math
+  (`create_attention_indices`), distogram bucketize, self-conditioning, featurization, EDM
+  output projection, timestep/adaLN MLPs, sequence head.
+- Sweep `num_timesteps` ∈ {20,50,100,200} × `n_recycle` ∈ {1,2}; log wall-clock, RMSD drift
+  vs fp32 rollout, and a designability proxy (self-consistency after MPNN+fold, batched).
+
+### M3 — mlx-swift + on-device (blocked by M1)
+- Transcribe validated MLX Python → mlx-swift (shared API).
+- Port AtomWorks-subset featurizer to Swift (standard residues first; tiny CCD subset).
+- iOS app target, **Increased Memory Limit** entitlement, weights as on-demand resource.
+- Run on **iPad** (M-series; anchor transfers directly), then **iPhone**.
+- Gate: a valid backbone + sequence generated on device; wall-clock recorded.
+
+## Decisions
+- Oracle runs **locally on M3 Pro** (best for instrumenting intermediates); A100 cluster
+  (`red-a100*` in ssh config) is fallback if local install/inference fails.
+- Isolated in `rfd3-ios/` with its own `uv` venv (like `proteinmpnn-ios/`).
+- First on-device target: **iPad**, then iPhone.
+- Drop H-bond conditioning (needs external HBPLUS C program).
+- First design task: small **unconditional monomer** (simplest input path), then a small
+  binder once the pipeline is proven.
+
+## Status log
+
+### ✅ M0 complete
+- `rc-foundry[rfd3]` installed into `.venv`; checkpoint `checkpoints/rfd3_latest.ckpt` (2.69 GB).
+- RFD3 runs locally (CPU fp32). 50-res unconditional monomer, 20 steps, 5.6 s.
+- Oracle fixture `oracle/oracle_uncond50.npz` (108 MB) + manifest: captures `feats`, `X_noisy_L`,
+  `t`, token-initializer outputs, and **every diffusion-module block's inputs AND outputs**
+  (encoder / diffusion_token_encoder / diffusion_transformer / decoder / sequence_head), the
+  single-step `dm_out`, and the full rollout structure. Every block is now independently
+  portable + verifiable.
+- **Finding: deployable model is 168 M params, not 336 M** (checkpoint = model + EMA shadow +
+  Adam). Feasibility doc corrected (int8 ≈ 195 MB).
+- **Flag (resolve before shipping):** the engine loads the raw `model.*` weights into the
+  inference module, but the checkpoint also has a `shadow.*` (EMA) copy and the trainer comment
+  says inference "passes to the EMA/shadow model." `export_weights.py` currently exports the raw
+  `model` weights (self-consistent with the oracle). Before deployment, confirm whether the
+  official `rfd3 design` output matches `model` or `shadow`, and export the matching set.
+
+### 🔟 M1 in progress
+- `export_weights.py` → `weights/rfd3_core.safetensors` (672 MB fp32, 807 tensors) — standalone,
+  no foundry dependency.
+- MLX scaffold: `mlx_port/rfd3_mlx.py` (layers) + `mlx_port/parity.py` (harness; runs MLX on CPU
+  to isolate correctness, abs OR rel ≤ 1e-4).
+All verified against the CPU-fp32 oracle (`mlx_port/parity.py`, run MLX on CPU):
+
+| block | rel err | notes |
+|---|--:|---|
+| `sequence_head` | 1e-7 | + 100% index agreement |
+| `encoder` (LocalAtomTransformer, sparse gather attn) | 1e-7 | `full=False` path |
+| `diffusion_token_encoder` (distogram + no-triangle pairformer) | 3e-7 | S_I 3e-9, Z_II 3e-7 |
+| `diffusion_transformer` (18 blocks, 88% of params) | 8e-6 | AdaLN + pair-bias full attn + SwiGLU |
+| `decoder` (GatedCrossAttention up/down-cast) | 6e-7 | atom↔token, grouping = reshape (atom14) |
+| **`diffusion_module` (WHOLE per-step fwd + 2× recycle + self-cond)** | **8e-6** | coords 8e-6, **seq indices 100%** |
+
+**The entire per-step forward network (the 400×/design hot path) is ported to MLX and verified
+end-to-end.** Key gotchas resolved: RMSNorm eps = finfo(f32); the oracle's pairformer has a
+hardcoded `force_bfloat16` cast (disabled at class-init in the oracle for a clean fp32 gold, so
+MLX fp32 matches — bf16 becomes a deployment precision choice); atom14 → uniform 14-atom/token
+grouping makes ungroup/group a reshape; distogram self-cond uses sigma_data=1 (vs 16 internally).
+
+### ✅ M1 COMPLETE — full standalone MLX generator, verified end-to-end
+- `token_initializer` (`token_init.py`): OneDFeatureEmbedder, RelativePositionEncoding×2,
+  SinusoidalDistEmbed, PositionPairDistEmbedder, atom-pair P_LL, no-triangle pairformer, pooling.
+  Verified vs captured `init_out`: Q_L_init exact, C_L/S_I/P_LL/Z_II rel ≤3e-7.
+- `create_attention_indices` (`geom.py`): build_index_mask + kNN topk. **Exact** match vs captured
+  atom indices (0/700 rows differ).
+- **Full network (`feats → token_initializer → diffusion_module → dm_out`): coords rel 6.9e-6,
+  seq indices 100%.** Every learned weight+op verified.
+- EDM sampler (`sampler.py`) + generation demo (`gen_demo.py`): **generates a valid de novo
+  backbone from noise** — 200 steps on M3 Pro GPU in ~21 s, CA–CA adjacent dist mean **3.82 Å**
+  (physical ~3.8), finite, realistic sequence. (MLX RNG ⇒ independent sample, not a bit-match of
+  the oracle's stochastic trajectory; the deterministic parts — schedule/denoiser/indices — are
+  all verified.)
+
+Run: `cd mlx_port && python parity.py --block all` (all pass) ; `python gen_demo.py --steps 200`.
+
+Caveats / follow-ups: token-attention assumed full (correct for L ≤ token n_keys; wire real
+n_keys for large proteins); per-step index regen currently round-trips to numpy (optimize to
+pure-MLX); conditional modes (binder/motif) reuse the same verified net but their AtomWorks
+featurization is a separate port (part of M3).
+
+## Next
+- **M2** — quantization (int8/int4) + latency/quality sweep (num_timesteps × n_recycle).
+- **M3** — transcribe `mlx_port/*.py` → mlx-swift; port the AtomWorks-subset featurizer to Swift;
+  build the iOS app (Increased Memory Limit); run on iPad → iPhone.
