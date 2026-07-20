@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Lets the app exceed the default per-app RAM budget so the RFD3 weights
+         (fp32 ~672 MB / int8 ~190 MB) + activations fit on iPhone/iPad.
+         Requires the "Increased Memory Limit" capability on the App ID. -->
+    <key>com.apple.developer.kernel.increased-memory-limit</key>
+    <true/>
+</dict>
+</plist>
