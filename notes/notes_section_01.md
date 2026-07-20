@@ -65,6 +65,8 @@ End-to-end generation (`gen_demo.py`, 200 steps × 2 recycle, M3 Pro GPU):
 | CA–CA adjacent distance | mean **3.82 Å** (range 3.76–3.88; physical ≈3.8) |
 | sequence (50 aa) | `MGALTDMQVNSSGAVTTITSTYAVDGANQLTVTTTLEGDNTQVATSLSEN` |
 
+![Generated CA backbone + CA-CA distance distribution](assets/1/generated_backbone.png)
+
 Bugs caught by the parity harness during the port: RMSNorm eps convention (finfo-f32); a
 hidden `force_bfloat16` cast in the reference pairformer (traced by matching an independent
 fp64 computation — the MLX port was more accurate than the oracle; error 6.6e-3 → 8e-6 after
