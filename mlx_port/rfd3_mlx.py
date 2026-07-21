@@ -54,7 +54,7 @@ def linear(x, w, b=None):
                                 transpose=True, group_size=w.gs, bits=w.bits)
         y = y.reshape(*s[:-1], -1) if x.ndim != 2 else y
     else:
-        y = x @ w.T
+        y = x.astype(w.dtype) @ w.T   # cast lhs to weight dtype so bf16 weights -> bf16 matmul
     if b is not None:
         y = y + b
     return y
@@ -92,6 +92,20 @@ def quantize_weights(w, bits, group_size=64, keep_fp32=()):
         out[k] = v
         n_fp += 1
     out["__quant_meta__"] = {"bits": bits, "gs": group_size, "n_quant": n_q, "n_fp": n_fp}
+    return out
+
+
+def to_bf16(w, keep_fp32=SENSITIVE):
+    """Cast 2D Linear weights to bfloat16 (2x less bandwidth; Apple GPUs run bf16 faster).
+    Coordinate-critical layers (keep_fp32) and non-matmul params stay fp32; linear() casts
+    the activation to the weight dtype, so matmuls run bf16 while elementwise stays fp32."""
+    out = {}
+    for k, v in w.items():
+        if k == "__quant_meta__":
+            out[k] = v; continue
+        sens = any(s in k for s in keep_fp32)
+        out[k] = v.astype(mx.bfloat16) if (not sens and isinstance(v, mx.array)
+                                           and v.ndim == 2 and v.dtype == mx.float32) else v
     return out
 
 
