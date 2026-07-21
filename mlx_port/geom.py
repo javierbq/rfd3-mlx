@@ -35,16 +35,30 @@ def build_index_mask(tok_idx, n_seq_neighbours, k_max, chain_id=None, base_mask=
     return mask
 
 
+def _ksmallest_vals(A, k):
+    """k smallest values per row, ascending. argpartition top-k instead of full sort
+    (O(L·k) vs O(L² log L)); identical result — line 58 re-sorts, attention is
+    permutation-invariant over keys, so only the selected set matters."""
+    part = np.partition(A, k - 1, axis=1)[:, :k]
+    return np.sort(part, axis=1)
+
+
+def _ksmallest_args(A, k):
+    """indices of the k smallest values per row, ordered by value ascending."""
+    part = np.argpartition(A, k - 1, axis=1)[:, :k]
+    row = np.arange(A.shape[0])[:, None]
+    order = np.argsort(A[row, part], axis=1, kind="stable")
+    return part[row, order]
+
+
 def extend_index_mask_with_neighbours(mask, D_LL, k):
     L = D_LL.shape[0]
     k = min(k, L)
     inf = np.inf
     all_idx_row = np.broadcast_to(np.arange(L)[None, :], (L, L))
-    idxs = np.where(mask, all_idx_row, inf)
-    idxs = np.sort(idxs, axis=1)[:, :k]                            # forced first
+    idxs = _ksmallest_vals(np.where(mask, all_idx_row, inf), k)   # forced first (index-valued)
     Dm = np.where(mask, inf, D_LL)
-    filler = np.argsort(Dm, axis=-1, kind="stable")[:, :k]        # k nearest (excl. masked)
-    filler = filler[:, ::-1]                                       # best last
+    filler = _ksmallest_args(Dm, k)[:, ::-1]                       # k nearest (excl. masked), best last
     to_fill = idxs == inf
     idxs = np.where(to_fill, filler, idxs)
     return idxs.astype(np.int64)

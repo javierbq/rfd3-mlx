@@ -647,11 +647,13 @@ class DiffusionModule:
         self.seq_head = SequenceHead(w, f"{p}.sequence_head")
 
     def scale_in(self, X, t):
-        t = t[..., None] if t.ndim == X.ndim - 1 else t
+        while t.ndim < X.ndim:          # [D]->[D,1,1] or [D,L]->[D,L,1]; batch (D>1) robust
+            t = t[..., None]
         return X / mx.sqrt(t ** 2 + self.sigma_data ** 2)
 
     def scale_out(self, R, X, t):
-        t = t[..., None] if t.ndim == X.ndim - 1 else t
+        while t.ndim < X.ndim:
+            t = t[..., None]
         sd = self.sigma_data
         return (sd ** 2 / (sd ** 2 + t ** 2)) * X + (sd * t / (sd ** 2 + t ** 2) ** 0.5) * R
 
