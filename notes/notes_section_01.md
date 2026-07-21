@@ -217,3 +217,80 @@ ported LigandMPNN).
   `quantize_weights`, `SENSITIVE`)
 
 ---
+
+## Entry 4 - [2026-07-21]
+
+**Git State**: `086105b` | clean (branch `rfd3-binder-ondevice`)
+**Working Directory**: `/Users/jcastellanos/repos/rfd3-ios`
+
+### Summary
+
+De-novo protein **binder design on-device (M4)** and a full-length-albumin benchmark. Ported the
+RFD3 input featurizer to both Swift (`Featurizer/PDBParse/Ragged.swift`, so the iPhone app can
+featurize an arbitrary protein target + binder with no Python) and Python (`mlx_port/featurizer.py`),
+the latter **verified bit-exact against the real AtomWorks pipeline** (IIA fixture: coord max|Δ|
+2.8e-5, all ~45 feats match). Added binder-design app UI (target picker, PDB-code field, progress
+bar + ETA) and `rfd3-bench`/`rfd3-featurize` CLIs. Then benchmarked de-novo binders against the
+**whole HSA structure** (1AO6 chain A, 578 res) at Sudlow site I on the MLX Metal port.
+
+### Commands/Analysis
+
+```bash
+# featurizer parity (Python vs AtomWorks oracle) — all feats match, coord Δ 2.8e-5
+python -c "from featurizer import parse_pdb, featurize_binder; ..."   # see details.md
+# full-HSA benchmark (MLX Metal GPU; resumable, per-seed checkpoints)
+cd mlx_port && python bench_full_binder.py 10 200 60     # 200 steps x 2 recycle, 60-res binder
+# -> bench/albumin_full_binders/{binder_seedNN.pdb, seedNN.json, stats.csv}
+```
+
+Root-caused (by bisection: IIA explodes too → not scale; bundled known-good feats explode too →
+not featurizer → sampler) a **motif-path bug in the Python `DiffusionModule`**: the fixed-atom mask
+used bitwise `~m` on an int32 array (`0→-1, 1→-2`) instead of `1 - m`, poisoning `t_L`/`t_I` and
+detonating the fixed target (~150 Å drift). The on-device Swift path used `1 - m` and was never
+affected. Fix landed; re-verified.
+
+### Results
+
+Full HSA = **638 tokens / 5439 atoms**. Ran 7 designs (stopped early — enough data).
+
+| metric | mean ± std | min | max |
+|---|---|---|---|
+| time / design | 1058 ± 160 s (~17.6 min) | 821 | 1321 |
+| ms / step | 5288 | | |
+| backbone valid | 98.3 % | — | — |
+| binder CA–CA (Å) | 3.84 ± 0.02 | 3.81 | 3.87 |
+| binder Rg (Å) | 11.8 ± 1.0 | 10.1 | 12.9 |
+| interface min (Å) | 3.14 ± 0.97 | 1.34 | 4.54 |
+| contacts < 8 Å | 131 ± 54 | 40 | 216 |
+| contacts < 5 Å | 12.7 ± 8.9 | 4 | 28 |
+| binder → hotspot (Å) | 7.4 ± 2.6 | 3.3 | 9.9 |
+| **target drift (Å)** | **0.00 ± 0.00** | 0.00 | 0.00 |
+
+Docked (iface ≤5 Å & ≥50 contacts <8 Å): **6/7**. Best = seed 1 (216 contacts, 1.34 Å, on-hotspot).
+RAM ~2.8 GB, dominated by the dense atom-pair `P_LL[5439²×16]` = 1.9 GB.
+
+### Conclusion
+
+On-device de-novo binder design works end-to-end, and the MLX port scales to a whole 578-residue
+target. The RFD3 featurizer was reproduced (Swift + Python, the Python one verified bit-exact vs
+AtomWorks), enabling arbitrary protein targets without the Python/PyTorch stack. A latent bug in the
+Python motif path — a bitwise `~m` on an int32 fixed-atom mask (→ −1/−2 instead of 1/0) that
+poisoned the per-atom noise schedule and blew the fixed target apart (~150 Å drift) — was
+root-caused by bisection and fixed to match the already-correct Swift path (`1 − m`); the on-device
+app was never affected. Benchmarking 7 de-novo binders against full HSA (MLX Metal, 200 steps × 2
+recycle) gave uniformly valid backbones (98 % CA–CA, Rg ~10–13 Å), a perfectly held target (drift
+0.000 Å on all 7 — the fix, confirmed at scale), and 6/7 docked at Sudlow site I (seed 1 best at 216
+contacts / 1.34 Å / on-hotspot). Cost: ~17.6 min and ~2.8 GB per design, the RAM dominated by the
+1.9 GB dense atom-pair — which is why whole-protein targets run on the Mac but need the
+chunked/local atom-pair port to ever fit on-device. These are geometric/interface metrics, **not
+designability-validated binders** — MPNN redesign + refold self-consistency is the outstanding next step.
+
+### Details
+
+- [Full reproduction + per-design table + designed sequences](assets/4/details.md)
+- [Benchmark stats (7 designs)](assets/4/stats.csv)
+- [Best design — seed 1 (target chain A + binder chain B)](assets/4/binder_seed01_best.pdb)
+- Featurizer: `mlx_port/featurizer.py`, `swift/Sources/RFD3Core/Featurizer.swift`; harness:
+  `mlx_port/bench_full_binder.py`; fix in `mlx_port/rfd3_mlx.py` (`1 - m`, not `~m`)
+
+---
