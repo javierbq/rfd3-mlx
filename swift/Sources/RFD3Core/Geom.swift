@@ -47,10 +47,17 @@ public func createAttentionIndices(_ feats: [String: MLXArray], nKeys: Int, nSeq
     let allIdx = broadcast(MLXArray(Int32(0)..<Int32(L)).asType(.float32).expandedDimensions(axis: 0),
                            to: [L, L])
     var idxF = which(m, allIdx, BIG)
-    idxF = take(sorted(idxF, axis: 1), MLXArray(Int32(0)..<Int32(k)), axis: 1)   // [L,k]
+    // k smallest values via argPartition top-k instead of a full O(L^2 log L) sort — the
+    // selected set is identical and the result is re-sorted below, so order is irrelevant.
+    // (Verified byte-identical to argsort in the Python port; permutation-invariant downstream.)
+    idxF = sorted(take(partitioned(idxF, kth: k - 1, axis: 1),
+                       MLXArray(Int32(0)..<Int32(k)), axis: 1), axis: 1)          // [L,k]
 
     let D2 = which(m, broadcast(BIG, to: [L, L]), D)
-    var filler = take(argSort(D2, axis: -1), MLXArray(Int32(0)..<Int32(k)), axis: 1).asType(.float32)
+    let part = take(argPartition(D2, kth: k - 1, axis: -1),
+                    MLXArray(Int32(0)..<Int32(k)), axis: 1)                        // [L,k] args of k nearest
+    let order = argSort(takeAlong(D2, part, axis: 1), axis: 1)                     // sort the k by distance
+    var filler = takeAlong(part, order, axis: 1).asType(.float32)                  // distance ascending
     filler = take(filler, MLXArray((0..<k).reversed().map { Int32($0) }), axis: 1)  // best last
 
     let toFill = idxF .== BIG
