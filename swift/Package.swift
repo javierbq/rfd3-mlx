@@ -14,6 +14,8 @@ let package = Package(
         .library(name: "RFD3Core", targets: ["RFD3Core"]),
         .executable(name: "rfd3-parity", targets: ["rfd3-parity"]),
         .executable(name: "rfd3-gen", targets: ["rfd3-gen"]),
+        .executable(name: "rfd3-featurize", targets: ["rfd3-featurize"]),
+        .executable(name: "rfd3-bench", targets: ["rfd3-bench"]),
     ],
     dependencies: [
         .package(url: "https://github.com/ml-explore/mlx-swift", from: "0.18.0"),
@@ -29,5 +31,7 @@ let package = Package(
             ]),
         .executableTarget(name: "rfd3-parity", dependencies: ["RFD3Core"]),
         .executableTarget(name: "rfd3-gen", dependencies: ["RFD3Core"]),
+        .executableTarget(name: "rfd3-featurize", dependencies: ["RFD3Core"]),
+        .executableTarget(name: "rfd3-bench", dependencies: ["RFD3Core"]),
     ]
 )

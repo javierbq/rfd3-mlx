@@ -1,0 +1,1049 @@
+{
+  "name": "albumin_binder",
+  "length": "50",
+  "timesteps": 20,
+  "n_recycle": 2,
+  "seed": 0,
+  "device": "cpu",
+  "dtype": "float32",
+  "model_class": "_FabricModule",
+  "core_class": "RFD3",
+  "n_params": 168038994,
+  "ckpt": "/Users/jcastellanos/repos/rfd3-ios/checkpoints/rfd3_latest.ckpt",
+  "state_dict_keys_head": [
+    "token_initializer.atom_1d_embedder_1.embedders.ref_atom_name_chars.weight",
+    "token_initializer.atom_1d_embedder_1.embedders.ref_element.weight",
+    "token_initializer.atom_1d_embedder_1.embedders.ref_charge.weight",
+    "token_initializer.atom_1d_embedder_1.embedders.ref_mask.weight",
+    "token_initializer.atom_1d_embedder_1.embedders.ref_is_motif_atom_with_fixed_coord.weight",
+    "token_initializer.atom_1d_embedder_1.embedders.ref_is_motif_atom_unindexed.weight",
+    "token_initializer.atom_1d_embedder_1.embedders.has_zero_occupancy.weight",
+    "token_initializer.atom_1d_embedder_1.embedders.ref_pos.weight",
+    "token_initializer.atom_1d_embedder_1.embedders.ref_atomwise_rasa.weight",
+    "token_initializer.atom_1d_embedder_1.embedders.active_donor.weight",
+    "token_initializer.atom_1d_embedder_1.embedders.active_acceptor.weight",
+    "token_initializer.atom_1d_embedder_1.embedders.is_atom_level_hotspot.weight",
+    "token_initializer.atom_1d_embedder_2.embedders.ref_atom_name_chars.weight",
+    "token_initializer.atom_1d_embedder_2.embedders.ref_element.weight",
+    "token_initializer.atom_1d_embedder_2.embedders.ref_charge.weight",
+    "token_initializer.atom_1d_embedder_2.embedders.ref_mask.weight",
+    "token_initializer.atom_1d_embedder_2.embedders.ref_is_motif_atom_with_fixed_coord.weight",
+    "token_initializer.atom_1d_embedder_2.embedders.ref_is_motif_atom_unindexed.weight",
+    "token_initializer.atom_1d_embedder_2.embedders.has_zero_occupancy.weight",
+    "token_initializer.atom_1d_embedder_2.embedders.ref_pos.weight",
+    "token_initializer.atom_1d_embedder_2.embedders.ref_atomwise_rasa.weight",
+    "token_initializer.atom_1d_embedder_2.embedders.active_donor.weight",
+    "token_initializer.atom_1d_embedder_2.embedders.active_acceptor.weight",
+    "token_initializer.atom_1d_embedder_2.embedders.is_atom_level_hotspot.weight",
+    "token_initializer.token_1d_embedder.embedders.ref_motif_token_type.weight",
+    "token_initializer.token_1d_embedder.embedders.restype.weight",
+    "token_initializer.token_1d_embedder.embedders.ref_plddt.weight",
+    "token_initializer.token_1d_embedder.embedders.is_non_loopy.weight",
+    "token_initializer.downcast_atom.gca.ln_q.weight",
+    "token_initializer.downcast_atom.gca.ln_kv.weight",
+    "token_initializer.downcast_atom.gca.to_q.weight",
+    "token_initializer.downcast_atom.gca.to_k.weight",
+    "token_initializer.downcast_atom.gca.to_v.weight",
+    "token_initializer.downcast_atom.gca.to_g.0.weight",
+    "token_initializer.downcast_atom.gca.to_out.0.weight",
+    "token_initializer.downcast_atom.gca.to_out.0.bias",
+    "token_initializer.downcast_atom.gca.k_norm.weight",
+    "token_initializer.downcast_atom.gca.q_norm.weight",
+    "token_initializer.transition_post_token.layer_norm_1.weight",
+    "token_initializer.transition_post_token.linear_1.weight"
+  ],
+  "n_state_dict_keys": 807,
+  "arrays": {
+    "feats": {
+      "kind": "dict",
+      "keys": [
+        "unindexing_pair_mask",
+        "is_motif_token_unindexed",
+        "residue_index",
+        "token_index",
+        "asym_id",
+        "entity_id",
+        "sym_id",
+        "restype",
+        "is_protein",
+        "is_rna",
+        "is_dna",
+        "is_ligand",
+        "terminus_type",
+        "is_polar",
+        "ref_atom_name_chars",
+        "ref_pos",
+        "ref_mask",
+        "ref_element",
+        "ref_charge",
+        "ref_space_uid",
+        "ref_pos_is_ground_truth",
+        "has_zero_occupancy",
+        "ref_is_motif_atom_with_fixed_coord",
+        "ref_is_motif_atom_unindexed",
+        "ref_motif_token_type",
+        "motif_pos",
+        "is_backbone",
+        "is_sidechain",
+        "is_virtual",
+        "is_motif_atom_with_fixed_coord",
+        "is_motif_atom_with_fixed_seq",
+        "is_motif_atom_unindexed",
+        "is_motif_token_with_fully_fixed_coord",
+        "is_central",
+        "is_ca",
+        "ref_atomwise_rasa",
+        "active_donor",
+        "active_acceptor",
+        "ref_plddt",
+        "is_non_loopy",
+        "is_atom_level_hotspot",
+        "token_bonds",
+        "atom_to_token_map",
+        "attn_indices"
+      ]
+    },
+    "feats/unindexing_pair_mask": {
+      "shape": [
+        145,
+        145
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/is_motif_token_unindexed": {
+      "shape": [
+        145
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/residue_index": {
+      "shape": [
+        145
+      ],
+      "dtype": "int32",
+      "kind": "tensor"
+    },
+    "feats/token_index": {
+      "shape": [
+        145
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "feats/asym_id": {
+      "shape": [
+        145
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "feats/entity_id": {
+      "shape": [
+        145
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "feats/sym_id": {
+      "shape": [
+        145
+      ],
+      "dtype": "int32",
+      "kind": "tensor"
+    },
+    "feats/restype": {
+      "shape": [
+        145,
+        32
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "feats/is_protein": {
+      "shape": [
+        145
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/is_rna": {
+      "shape": [
+        145
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/is_dna": {
+      "shape": [
+        145
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/is_ligand": {
+      "shape": [
+        145
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/terminus_type": {
+      "shape": [
+        145,
+        2
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "feats/is_polar": {
+      "shape": [
+        145
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/ref_atom_name_chars": {
+      "shape": [
+        1480,
+        256
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "feats/ref_pos": {
+      "shape": [
+        1480,
+        3
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "feats/ref_mask": {
+      "shape": [
+        1480
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/ref_element": {
+      "shape": [
+        1480,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "feats/ref_charge": {
+      "shape": [
+        1480
+      ],
+      "dtype": "int8",
+      "kind": "tensor"
+    },
+    "feats/ref_space_uid": {
+      "shape": [
+        1480
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "feats/ref_pos_is_ground_truth": {
+      "shape": [
+        1480
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/has_zero_occupancy": {
+      "shape": [
+        1480
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/ref_is_motif_atom_with_fixed_coord": {
+      "shape": [
+        1480
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/ref_is_motif_atom_unindexed": {
+      "shape": [
+        1480
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/ref_motif_token_type": {
+      "shape": [
+        145,
+        3
+      ],
+      "dtype": "int8",
+      "kind": "tensor"
+    },
+    "feats/motif_pos": {
+      "shape": [
+        1480,
+        3
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "feats/is_backbone": {
+      "shape": [
+        1480
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/is_sidechain": {
+      "shape": [
+        1480
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/is_virtual": {
+      "shape": [
+        1480
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/is_motif_atom_with_fixed_coord": {
+      "shape": [
+        1480
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/is_motif_atom_with_fixed_seq": {
+      "shape": [
+        1480
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/is_motif_atom_unindexed": {
+      "shape": [
+        1480
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/is_motif_token_with_fully_fixed_coord": {
+      "shape": [
+        145
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/is_central": {
+      "shape": [
+        1480
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/is_ca": {
+      "shape": [
+        1480
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/ref_atomwise_rasa": {
+      "shape": [
+        1480,
+        3
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "feats/active_donor": {
+      "shape": [
+        1480
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "feats/active_acceptor": {
+      "shape": [
+        1480
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "feats/ref_plddt": {
+      "shape": [
+        145
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "feats/is_non_loopy": {
+      "shape": [
+        145,
+        1
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "feats/is_atom_level_hotspot": {
+      "shape": [
+        1480,
+        1
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "feats/token_bonds": {
+      "shape": [
+        145,
+        145
+      ],
+      "dtype": "bool",
+      "kind": "tensor"
+    },
+    "feats/atom_to_token_map": {
+      "shape": [
+        1480
+      ],
+      "dtype": "int32",
+      "kind": "tensor"
+    },
+    "feats/attn_indices": {
+      "shape": [
+        1,
+        1480,
+        128
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "Xn": {
+      "shape": [
+        1,
+        1480,
+        3
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "coord_to_be_noised": {
+      "shape": [
+        1,
+        1480,
+        3
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "t": {
+      "shape": [
+        1
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "init_out": {
+      "kind": "dict",
+      "keys": [
+        "Q_L_init",
+        "C_L",
+        "P_LL",
+        "S_I",
+        "Z_II"
+      ]
+    },
+    "init_out/Q_L_init": {
+      "shape": [
+        1480,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "init_out/C_L": {
+      "shape": [
+        1480,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "init_out/P_LL": {
+      "shape": [
+        1480,
+        1480,
+        16
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "init_out/S_I": {
+      "shape": [
+        145,
+        384
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "init_out/Z_II": {
+      "shape": [
+        145,
+        145,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "dm_out": {
+      "kind": "dict",
+      "keys": [
+        "X_L",
+        "sequence_indices_I",
+        "sequence_logits_I"
+      ]
+    },
+    "dm_out/X_L": {
+      "shape": [
+        1,
+        1480,
+        3
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "dm_out/sequence_indices_I": {
+      "shape": [
+        1,
+        145
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "dm_out/sequence_logits_I": {
+      "shape": [
+        1,
+        145,
+        32
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks": {
+      "kind": "dict",
+      "keys": [
+        "encoder",
+        "diffusion_token_encoder",
+        "diffusion_transformer",
+        "decoder",
+        "sequence_head"
+      ]
+    },
+    "blocks/encoder": {
+      "kind": "dict",
+      "keys": [
+        "in_args",
+        "in_kwargs",
+        "out"
+      ]
+    },
+    "blocks/encoder/in_args": {
+      "kind": "list",
+      "len": 3
+    },
+    "blocks/encoder/in_args/0": {
+      "shape": [
+        1,
+        1480,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/encoder/in_args/1": {
+      "shape": [
+        1,
+        1480,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/encoder/in_args/2": {
+      "shape": [
+        1480,
+        1480,
+        16
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/encoder/in_kwargs": {
+      "kind": "dict",
+      "keys": [
+        "indices"
+      ]
+    },
+    "blocks/encoder/in_kwargs/indices": {
+      "shape": [
+        1,
+        1480,
+        128
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "blocks/encoder/out": {
+      "shape": [
+        1,
+        1480,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/diffusion_token_encoder": {
+      "kind": "dict",
+      "keys": [
+        "in_args",
+        "in_kwargs",
+        "out"
+      ]
+    },
+    "blocks/diffusion_token_encoder/in_args": {
+      "kind": "list",
+      "len": 0
+    },
+    "blocks/diffusion_token_encoder/in_kwargs": {
+      "kind": "dict",
+      "keys": [
+        "R_L",
+        "S_init_I",
+        "Z_init_II",
+        "C_L",
+        "P_LL"
+      ]
+    },
+    "blocks/diffusion_token_encoder/in_kwargs/R_L": {
+      "shape": [
+        1,
+        1480,
+        3
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/diffusion_token_encoder/in_kwargs/S_init_I": {
+      "shape": [
+        1,
+        145,
+        384
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/diffusion_token_encoder/in_kwargs/Z_init_II": {
+      "shape": [
+        145,
+        145,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/diffusion_token_encoder/in_kwargs/C_L": {
+      "shape": [
+        1,
+        1480,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/diffusion_token_encoder/in_kwargs/P_LL": {
+      "shape": [
+        1480,
+        1480,
+        16
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/diffusion_token_encoder/out": {
+      "kind": "tuple",
+      "len": 2
+    },
+    "blocks/diffusion_token_encoder/out/0": {
+      "shape": [
+        1,
+        145,
+        384
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/diffusion_token_encoder/out/1": {
+      "shape": [
+        1,
+        145,
+        145,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/diffusion_transformer": {
+      "kind": "dict",
+      "keys": [
+        "in_args",
+        "in_kwargs",
+        "out"
+      ]
+    },
+    "blocks/diffusion_transformer/in_args": {
+      "kind": "list",
+      "len": 3
+    },
+    "blocks/diffusion_transformer/in_args/0": {
+      "shape": [
+        1,
+        145,
+        768
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/diffusion_transformer/in_args/1": {
+      "shape": [
+        1,
+        145,
+        384
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/diffusion_transformer/in_args/2": {
+      "shape": [
+        1,
+        145,
+        145,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/diffusion_transformer/in_kwargs": {
+      "kind": "dict",
+      "keys": [
+        "X_L"
+      ]
+    },
+    "blocks/diffusion_transformer/in_kwargs/X_L": {
+      "shape": [
+        1,
+        145,
+        3
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/diffusion_transformer/out": {
+      "shape": [
+        1,
+        145,
+        768
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/decoder": {
+      "kind": "dict",
+      "keys": [
+        "in_args",
+        "in_kwargs",
+        "out"
+      ]
+    },
+    "blocks/decoder/in_args": {
+      "kind": "list",
+      "len": 5
+    },
+    "blocks/decoder/in_args/0": {
+      "shape": [
+        1,
+        145,
+        768
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/decoder/in_args/1": {
+      "shape": [
+        1,
+        145,
+        384
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/decoder/in_args/2": {
+      "shape": [
+        1,
+        145,
+        145,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/decoder/in_args/3": {
+      "shape": [
+        1,
+        1480,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/decoder/in_args/4": {
+      "shape": [
+        1,
+        1480,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/decoder/in_kwargs": {
+      "kind": "dict",
+      "keys": [
+        "P_LL",
+        "tok_idx",
+        "indices"
+      ]
+    },
+    "blocks/decoder/in_kwargs/P_LL": {
+      "shape": [
+        1480,
+        1480,
+        16
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/decoder/in_kwargs/tok_idx": {
+      "shape": [
+        1480
+      ],
+      "dtype": "int32",
+      "kind": "tensor"
+    },
+    "blocks/decoder/in_kwargs/indices": {
+      "shape": [
+        1,
+        1480,
+        128
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "blocks/decoder/out": {
+      "kind": "tuple",
+      "len": 3
+    },
+    "blocks/decoder/out/0": {
+      "shape": [
+        1,
+        145,
+        768
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/decoder/out/1": {
+      "shape": [
+        1,
+        1480,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/decoder/out/2": {
+      "kind": "dict",
+      "keys": []
+    },
+    "blocks/sequence_head": {
+      "kind": "dict",
+      "keys": [
+        "in_args",
+        "in_kwargs",
+        "out"
+      ]
+    },
+    "blocks/sequence_head/in_args": {
+      "kind": "list",
+      "len": 0
+    },
+    "blocks/sequence_head/in_kwargs": {
+      "kind": "dict",
+      "keys": [
+        "A_I"
+      ]
+    },
+    "blocks/sequence_head/in_kwargs/A_I": {
+      "shape": [
+        1,
+        145,
+        768
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/sequence_head/out": {
+      "kind": "tuple",
+      "len": 2
+    },
+    "blocks/sequence_head/out/0": {
+      "shape": [
+        1,
+        145,
+        32
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "blocks/sequence_head/out/1": {
+      "shape": [
+        1,
+        145
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "dt_indices": {
+      "shape": [
+        1,
+        145,
+        128
+      ],
+      "dtype": "int64",
+      "kind": "tensor"
+    },
+    "dtok_internal": {
+      "kind": "dict",
+      "keys": [
+        "process_z",
+        "transition_2_0",
+        "transition_2_1",
+        "pairformer_0",
+        "pairformer_1"
+      ]
+    },
+    "dtok_internal/process_z": {
+      "shape": [
+        1,
+        145,
+        145,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "dtok_internal/transition_2_0": {
+      "shape": [
+        1,
+        145,
+        145,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "dtok_internal/transition_2_1": {
+      "shape": [
+        1,
+        145,
+        145,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "dtok_internal/pairformer_0": {
+      "kind": "tuple",
+      "len": 2
+    },
+    "dtok_internal/pairformer_0/0": {
+      "shape": [
+        1,
+        145,
+        384
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "dtok_internal/pairformer_0/1": {
+      "shape": [
+        1,
+        145,
+        145,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "dtok_internal/pairformer_1": {
+      "kind": "tuple",
+      "len": 2
+    },
+    "dtok_internal/pairformer_1/0": {
+      "shape": [
+        1,
+        145,
+        384
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "dtok_internal/pairformer_1/1": {
+      "shape": [
+        1,
+        145,
+        145,
+        128
+      ],
+      "dtype": "float32",
+      "kind": "tensor"
+    },
+    "rollout_coords": {
+      "shape": [
+        1027,
+        3
+      ],
+      "dtype": "float32",
+      "kind": "ndarray"
+    },
+    "rollout_resname": {
+      "shape": [
+        1027
+      ],
+      "dtype": "<U3",
+      "kind": "ndarray"
+    },
+    "rollout_atom_name": {
+      "shape": [
+        1027
+      ],
+      "dtype": "<U3",
+      "kind": "ndarray"
+    }
+  }
+}

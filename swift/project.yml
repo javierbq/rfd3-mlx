@@ -9,7 +9,7 @@ packages:
     path: .
 settings:
   base:
-    DEVELOPMENT_TEAM: R7QJV4RY95
+    DEVELOPMENT_TEAM: VT99UQUQ89
     CODE_SIGN_STYLE: Automatic
 targets:
   RFD3App:
@@ -18,6 +18,7 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: App
+      - path: Assets.xcassets     # app icon (App Store requires 120/152/1024 icons)
       - path: Resources          # bundled weights + example feats (see README; git-ignored)
         optional: true
         buildPhase: resources
@@ -29,10 +30,15 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.jcastellanos.RFD3App
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_CFBundleDisplayName: RFD3
+        INFOPLIST_KEY_CFBundleDisplayName: RFD3-Demo
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon    # App Store requires an app icon
+        # App Store validation requires declared orientations (esp. for iPad multitasking)
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO   # no non-exempt crypto -> skip compliance prompt
         TARGETED_DEVICE_FAMILY: "1,2"          # iPhone + iPad
         MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "1"
+        CURRENT_PROJECT_VERSION: "2"
         SWIFT_VERSION: "5.0"        # Swift 5 mode: simple DispatchQueue background gen, no strict-concurrency friction with MLXArray
         # increased-memory-limit entitlement omitted for the first device deploy: 672 MB fp32
         # fits the default per-app budget on an 8 GB iPhone. Re-add for larger designs / iPad-4GB:

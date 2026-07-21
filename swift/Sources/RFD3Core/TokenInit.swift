@@ -84,11 +84,6 @@ struct RelPosEncoding {
     }
 }
 
-func pairwiseMeanPoolAtom14(_ P: MLXArray, _ I: Int) -> MLXArray {
-    let c = P.dim(-1)
-    return P.reshaped([I, A_PER_TOK, I, A_PER_TOK, c]).mean(axes: [1, 3])
-}
-
 // encoders.TokenInitializer — feats -> (Q_L_init, C_L, P_LL, S_I, Z_II).
 public struct TokenInitializer {
     let embTok, embA1, embA2: OneDFeatureEmbedder
@@ -128,6 +123,7 @@ public struct TokenInitializer {
         let tokIdx = feats["atom_to_token_map"]!
         let L = tokIdx.dim(0), I = feats["restype"]!.dim(0)
         let ca = caIndices(feats["is_ca"]!)
+        let lay = AtomTokenLayout(tokIdx)           // ragged atom<->token grid (static)
         var fx: [String: MLXArray] = [:]
         for (f, _) in embTok.emb + embA1.emb + embA2.emb { fx[f] = feats[f]!.asType(.float32) }
 
@@ -135,10 +131,11 @@ public struct TokenInitializer {
         var S = embTok(fx, I).expandedDimensions(axis: 0)
         S = S + tpt(S)
         let atomf = embA1(fx, L).expandedDimensions(axis: 0)
-        S = downcastAtom(atomf, S)
+        S = downcastAtom(atomf, S, lay)
         S = S + tpa(S)
         S = linear(rmsNorm(S, psiLn), psiLin)
-        var Z = linear(S, zi).expandedDimensions(axis: 2) + linear(S, zj).expandedDimensions(axis: 1)
+        // blocks.TokenInitializer: Z[i,j] = to_z_init_i(S)[j] + to_z_init_j(S)[i]
+        var Z = linear(S, zi).expandedDimensions(axis: 1) + linear(S, zj).expandedDimensions(axis: 2)
         Z = Z + rpe(feats).expandedDimensions(axis: 0)
         let tb = feats["token_bonds"]!.asType(.float32).expandedDimensions(axis: 0).expandedDimensions(axis: -1)
         Z = Z + linear(tb, ptb)
@@ -170,7 +167,7 @@ public struct TokenInitializer {
         var pm = P
         for W in pairMlp { pm = linear(relu(pm), W) }
         P = P + pm
-        let pooled = pairwiseMeanPoolAtom14(linear(P, processPll), I)
+        let pooled = pairwiseTokenMean(linear(P, processPll), lay)
         Z = Z + linear(pooled, projectPll).expandedDimensions(axis: 0)
         return ["Q_L_init": qLInit, "C_L": cL, "P_LL": P, "S_I": S[0], "Z_II": Z[0]]
     }

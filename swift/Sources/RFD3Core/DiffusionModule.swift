@@ -8,11 +8,6 @@ struct FourierEmbedding {
     }
 }
 
-func tokenMeanPool(_ qL: MLXArray, _ nTok: Int) -> MLXArray {   // scatter_mean over atom14
-    let (B, _, c) = (qL.dim(0), qL.dim(1), qL.dim(2))
-    return qL.reshaped([B, nTok, A_PER_TOK, c]).mean(axis: 2)
-}
-
 // RFD3_diffusion_module.RFD3DiffusionModule — per-step forward + n_recycle loop + self-cond.
 // Given token_initializer outputs (init_out) and precomputed attention indices.
 public struct DiffusionModule {
@@ -57,13 +52,16 @@ public struct DiffusionModule {
     }
 
     /// init_out: [Q_L_init,C_L,P_LL,S_I,Z_II] (unbatched). Returns (X_L, seqLogits, seqIdx).
+    /// Token-level DiT attention indices are regenerated per recycle from the current CA
+    /// coords (X_noisy on recycle 0, self-cond prediction after); `lay` = ragged layout.
     public func callAsFunction(_ xn: MLXArray, _ t: MLXArray, feats: [String: MLXArray],
                                qLInit: MLXArray, cL0: MLXArray, pLL: MLXArray, sI0: MLXArray,
-                               zII0: MLXArray, attnIdx: MLXArray, dtIdx: MLXArray,
-                               caIdx: MLXArray) -> (MLXArray, MLXArray, MLXArray) {
-        let L = xn.dim(1), D = xn.dim(0)
+                               zII0: MLXArray, attnIdx: MLXArray, caIdx: MLXArray,
+                               lay: AtomTokenLayout) -> (MLXArray, MLXArray, MLXArray) {
+        let D = xn.dim(0)
         let I = sI0.dim(0)
         let Z = zII0.expandedDimensions(axis: 0)                         // [1,I,I,c]
+        let tokArange = MLXArray(Int32(0)..<Int32(I))
         let maskL = 1 - feats["is_motif_atom_with_fixed_coord"]!.asType(.float32)
         let tL = t.expandedDimensions(axis: -1) * maskL.expandedDimensions(axis: 0)   // [D,L]
         let maskI = 1 - feats["is_motif_token_with_fully_fixed_coord"]!.asType(.float32)
@@ -72,27 +70,31 @@ public struct DiffusionModule {
         let rUniform = scaleIn(xn, t)
         let rNoisy = scaleIn(xn, tL)
 
-        var aI = tokenMeanPool(linear(rNoisy, paLin), I)                 // [D,I,768]
-        var sI = downcastC(cL0.expandedDimensions(axis: 0), sI0.expandedDimensions(axis: 0))
+        var aI = maskedTokenMean(linear(rNoisy, paLin), lay)             // [D,I,768]
+        var sI = downcastC(cL0.expandedDimensions(axis: 0), sI0.expandedDimensions(axis: 0), lay)
         var qL = qLInit.expandedDimensions(axis: 0) + linear(rNoisy, processR)
         var cL = cL0.expandedDimensions(axis: 0) + processTime(tL, 0)
         sI = sI + processTime(tI, 1)
         cL = cL + linear(rmsNorm(cL, pcLn), pcLin)
         qL = encoder(qL, cL, pLL, attnIdx)
-        aI = downcastQ(qL, aI, sI)
+        aI = downcastQ(qL, aI, lay, sI)
 
         var dSelf: MLXArray? = nil
+        var xSelf: MLXArray? = nil                                       // self-cond prev X_L
         var out = (xn, xn, MLXArray.zeros([D, I]))                       // placeholder (loop overwrites)
-        _ = L
         for _ in 0..<nRecycle {
+            let tokX = xSelf ?? xn                                       // [D,L,3] raw coords
+            let tokenCA = take(tokX[0], caIdx, axis: 0)                  // [I,3]
+            let dtIdx = createAttentionIndices(feats, nKeys: 128, nSeq: 32, X: tokenCA, tok: tokArange)
             let (sI2, zII2) = dtok(rUniform, sI, Z, caIdx, dSelf: dSelf)
             let aI2 = dit(aI, sI2, zII2, dtIdx)
-            let (aI3, qL2) = decoder(aI2, sI2, qL, cL, pLL, attnIdx)
+            let (aI3, qL2) = decoder(aI2, sI2, qL, cL, pLL, attnIdx, lay)
             let rUpdate = linear(rmsNorm(qL2, torLn), torLin)
             let xOut = scaleOut(rUpdate, xn, tL)
             let (logits, idx) = seqHead(aI3)
             let rCA = take(xOut, caIdx, axis: 1)
             dSelf = bucketizeDistogram(rCA, sigmaData: 1, nBins: 65)      // self-cond: sigma=1
+            xSelf = xOut
             out = (xOut, logits, idx)
         }
         return out

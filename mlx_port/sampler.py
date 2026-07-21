@@ -44,25 +44,32 @@ class Sampler:
         mx.random.seed(self.seed)
         tok_idx = np.asarray(feats["atom_to_token_map"]).astype(np.int64)
         L = tok_idx.shape[0]; I = int(tok_idx.max()) + 1
-        # token-level attention is full for this size (dt mask all-True)
-        dt_idx = mx.array(np.tile(np.arange(I)[None, None, :], (1, I, 1)))
+
+        # Motif atoms (a fixed target) keep their input coords: no noise is injected on
+        # them at init or during the walk (inference_sampler._get_initial_structure +
+        # per-step epsilon zeroing). keep=1 for diffused atoms, 0 for fixed motif atoms.
+        is_motif = np.asarray(feats["is_motif_atom_with_fixed_coord"]).astype(bool)
+        keep = mx.array((~is_motif).astype("float32"))[None, :, None]   # [1,L,1]
 
         init_out = self.ti(feats)                                  # one-time embedding
         c0 = float(self.schedule[0])
         base = mx.zeros((D, L, 3)) if coord_to_be_noised is None else mx.array(coord_to_be_noised)
-        X_L = base + c0 * mx.random.normal((D, L, 3))
+        if base.ndim == 2:
+            base = base[None]
+        X_L = base + c0 * mx.random.normal((D, L, 3)) * keep
 
         out = None
         for step, (c_tm1, c_t) in enumerate(zip(self.schedule, self.schedule[1:])):
             gamma = self.gamma_0 if c_t > self.gamma_min else 0.0
             t_hat = c_tm1 * (gamma + 1.0)
             eps = self.noise_scale * float(np.sqrt(max(t_hat ** 2 - c_tm1 ** 2, 0.0))) \
-                * mx.random.normal((D, L, 3))
+                * mx.random.normal((D, L, 3)) * keep
             X_noisy = X_L + eps
-            # regenerate atom-level neighbor indices from current coords
+            # atom-level neighbor indices from current coords (token-level indices are
+            # regenerated per-recycle inside the diffusion module from X_noisy[is_ca]).
             attn_idx = mx.array(create_attention_indices(feats, 128, 2, np.asarray(X_noisy)))
             t_vec = mx.array(np.full((D,), t_hat, dtype="float32"))
-            out = self.dm(X_noisy, t_vec, feats, init_out, attn_idx, dt_idx)
+            out = self.dm(X_noisy, t_vec, feats, init_out, attn_idx, None)
             X_den = out["X_L"]
             delta = (X_noisy - X_den) / t_hat
             X_L = X_noisy + self.step_scale * (c_t - t_hat) * delta

@@ -26,6 +26,8 @@ import numpy as np
 
 import mlx.core as mx
 
+from geom import create_attention_indices
+
 
 # ----------------------------------------------------------------------------
 # Foundational ops (match rfd3.model.layers.layer_utils)
@@ -448,9 +450,54 @@ class DiffusionTokenEncoder:
 
 # ----------------------------------------------------------------------------
 # Decoder (CompactStreamingDecoder): atom<->token cross-attention up/down-cast
-# For atom14 every token has exactly A=14 atoms, so ungroup/group == reshape.
+# Atoms are RAGGED per token (a real target has real per-residue atom counts, a
+# diffused residue has 14). block_utils groups atoms into a padded [I, A] grid with
+# a validity mask (A = max atoms/token); ungroup/group scatter/gather between the
+# flat [L] atom list and that padded grid. (For a uniform atom14 monomer A==14 and
+# this reduces to a plain reshape, matching the earlier fast path.)
 # ----------------------------------------------------------------------------
 A_PER_TOK = 14
+
+
+def atom_token_layout(tok_idx_np):
+    """block_utils.build_valid_mask layout: ragged atoms <-> padded [I, A] grid.
+    Returns MLX index arrays reused by ungroup/group/masked pooling (static per design)."""
+    tok = np.asarray(tok_idx_np).astype(np.int64)
+    L = tok.shape[0]
+    I = int(tok.max()) + 1
+    counts = np.bincount(tok, minlength=I)
+    A = int(counts.max())
+    # within-token slot for each atom (atoms are contiguous & ordered by token)
+    slot = np.arange(L) - np.cumsum(np.concatenate([[0], counts[:-1]]))[tok]
+    flat_pos = (tok * A + slot).astype(np.int64)          # [L] atom -> padded-grid slot
+    gather_idx = np.zeros(I * A, dtype=np.int64)
+    gather_idx[flat_pos] = np.arange(L)                    # grid slot -> atom (pad->0)
+    valid_flat = np.zeros(I * A, dtype=np.float32)
+    valid_flat[flat_pos] = 1.0
+    return {"L": L, "I": I, "A": A,
+            "flat_pos": mx.array(flat_pos),
+            "gather_idx": mx.array(gather_idx),
+            "valid_flat": mx.array(valid_flat),                       # [I*A]
+            "valid_IA": mx.array(valid_flat.reshape(I, A)),           # [I,A]
+            "counts": mx.array(counts.astype(np.float32))}            # [I]
+
+
+def ungroup_atoms(Q_L, lay):
+    """[B,L,c] -> [B,I,A,c] padded with zeros."""
+    B, L, c = Q_L.shape
+    G = mx.take(Q_L, lay["gather_idx"], axis=1) * lay["valid_flat"][None, :, None]
+    return G.reshape(B, lay["I"], lay["A"], c)
+
+
+def group_atoms(Q_IA, lay):
+    """[B,I,A,c] -> [B,L,c] (real atoms only, order preserved)."""
+    B, I, A, c = Q_IA.shape
+    return mx.take(Q_IA.reshape(B, I * A, c), lay["flat_pos"], axis=1)
+
+
+def masked_token_mean(Q_L, lay):
+    """[B,L,c] -> [B,I,c]: mean over each token's real atoms."""
+    return ungroup_atoms(Q_L, lay).sum(axis=2) / lay["counts"][None, :, None]
 
 
 class GatedCrossAttention:
@@ -476,7 +523,7 @@ class GatedCrossAttention:
         c = self.cm // self.H
         return mx.transpose(x.reshape(B, T, n, self.H, c), (0, 3, 1, 2, 4))
 
-    def __call__(self, q, kv):
+    def __call__(self, q, kv, kv_valid=None):
         q = rms_norm(q, self.ln_q)
         kv = rms_norm(kv, self.ln_kv)
         Q = rms_norm(linear(q, self.qw), self.qn)
@@ -485,6 +532,9 @@ class GatedCrossAttention:
         G = sigmoid(linear(q, self.gw))
         Qh, Kh, Vh, Gh = self._heads(Q), self._heads(K), self._heads(V), self._heads(G)
         attn = (Qh @ mx.swapaxes(Kh, -1, -2)) * self.scale     # [B,H,T,nq,nk]
+        if kv_valid is not None:                               # mask padded key atoms
+            m = kv_valid[None, None, :, None, :]               # [1,1,T,1,nk]
+            attn = mx.where(m > 0, attn, mx.array(-1e30, dtype=attn.dtype))
         attn = mx.softmax(attn.astype(mx.float32), axis=-1).astype(q.dtype)
         out = attn @ Vh                                        # [B,H,T,nq,c]
         out = out * Gh
@@ -500,14 +550,15 @@ class Upcast:
         self.n_split = n_split
         self.gca = GatedCrossAttention(w, f"{p}.gca", n_head, c_model)
 
-    def __call__(self, Q_L, A_I):
+    def __call__(self, Q_L, A_I, lay):
         B, Ln, c = Q_L.shape
         T = A_I.shape[1]
-        Q_IA = Q_L.reshape(B, T, A_PER_TOK, c)                 # ungroup
+        Q_IA = ungroup_atoms(Q_L, lay)                         # [B,I,A,c] padded
         cs = A_I.shape[-1] // self.n_split
         A_split = A_I.reshape(B, T, self.n_split, cs)          # [B,T,s,c_token/s]
+        # kv = A_split (not atoms) => no key mask; padded query rows dropped by group.
         Q_IA = Q_IA + self.gca(Q_IA, A_split)
-        return Q_IA.reshape(B, Ln, c)                          # group
+        return group_atoms(Q_IA, lay)
 
 
 class Downcast:
@@ -518,11 +569,10 @@ class Downcast:
         self.ps_ln = w.get(f"{p}.process_s.0.weight")
         self.ps_lin = w.get(f"{p}.process_s.1.weight")
 
-    def __call__(self, Q_L, A_I, S_I=None):
-        B, Ln, c = Q_L.shape
-        T = A_I.shape[1]
-        Q_IA = Q_L.reshape(B, T, A_PER_TOK, c)
-        upd = self.gca(A_I[:, :, None, :], Q_IA)[:, :, 0, :]   # [B,T,c_token]
+    def __call__(self, Q_L, A_I, lay, S_I=None):
+        Q_IA = ungroup_atoms(Q_L, lay)                         # [B,I,A,c] padded
+        # kv = atoms => mask padded keys so they don't pollute the token pooling.
+        upd = self.gca(A_I[:, :, None, :], Q_IA, kv_valid=lay["valid_IA"])[:, :, 0, :]
         A_I = A_I + upd
         if self.ps_lin is not None:
             A_I = A_I + linear(rms_norm(S_I, self.ps_ln), self.ps_lin)
@@ -538,11 +588,11 @@ class Decoder:
                      for i in range(n_blocks)]
         self.downcast = Downcast(w, f"{p}.downcast")
 
-    def __call__(self, A_I, S_I, Q_L, C_L, P_LL, indices):
+    def __call__(self, A_I, S_I, Q_L, C_L, P_LL, indices, lay):
         for up, at in zip(self.upcast, self.atom):
-            Q_L = up(Q_L, A_I)
+            Q_L = up(Q_L, A_I, lay)
             Q_L = at(Q_L, C_L, P_LL, full=False, indices=indices)
-        A_I = self.downcast(Q_L, A_I, S_I)
+        A_I = self.downcast(Q_L, A_I, lay, S_I)
         return A_I, Q_L
 
 
@@ -610,13 +660,24 @@ class DiffusionModule:
         c = linear(rms_norm(c, self.pn_ln[i]), self.pn_lin[i])
         return c * (t_x > 0).astype(c.dtype)[..., None]
 
-    def __call__(self, Xn, t, feats, init_out, attn_indices, dt_indices):
+    def __call__(self, Xn, t, feats, init_out, attn_indices, dt_indices=None):
         tok_idx = np.asarray(feats["atom_to_token_map"])
-        is_ca = np.asarray(feats["is_ca"])
-        ca = mx.array(np.where(is_ca)[0])
+        is_ca = np.asarray(feats["is_ca"]).astype(bool)
+        ca_np = np.where(is_ca)[0]
+        ca = mx.array(ca_np)
         L = tok_idx.shape[0]
         I = int(tok_idx.max()) + 1
         D = Xn.shape[0]
+        tok_arange = np.arange(I)
+        lay = atom_token_layout(tok_idx)          # ragged atom<->token grid (static)
+
+        def token_indices(X_raw):
+            # LocalTokenTransformer: create_attention_indices on the per-token CA of the
+            # current raw coords (X_noisy on recycle 0, self-cond prediction after).
+            # n_keys=128, n_local_tokens=32 (dt config). Full for I<=128, sparse above.
+            tok_ca = np.asarray(X_raw)[0][ca_np]                    # [I,3]
+            return mx.array(create_attention_indices(feats, 128, 32, tok_ca,
+                                                     tok_idx=tok_arange))
 
         Q_L_init = mx.array(init_out["Q_L_init"])
         C_L0 = mx.array(init_out["C_L"])
@@ -624,30 +685,32 @@ class DiffusionModule:
         S_I0 = mx.array(init_out["S_I"])
         Z_II = mx.array(init_out["Z_II"])[None]                     # [1,I,I,c_z]
 
-        maskL = mx.array((~np.asarray(feats["is_motif_atom_with_fixed_coord"])).astype("float32"))
+        # 1 - m (logical not); NOT ~m — bitwise-not on int32 gives -1/-2, poisoning t_L/t_I.
+        maskL = mx.array(1.0 - np.asarray(feats["is_motif_atom_with_fixed_coord"]).astype("float32"))
         t_L = t[:, None] * maskL[None, :]                          # [D,L]
-        maskI = mx.array((~np.asarray(feats["is_motif_token_with_fully_fixed_coord"])).astype("float32"))
+        maskI = mx.array(1.0 - np.asarray(feats["is_motif_token_with_fully_fixed_coord"]).astype("float32"))
         t_I = t[:, None] * maskI[None, :]                          # [D,I]
 
         R_L_uniform = self.scale_in(Xn, t)
         R_noisy_L = self.scale_in(Xn, t_L)
 
         A_I = linear(R_noisy_L, self.pa_lin)                        # [D,L,c_token]
-        A_I = token_mean_pool(A_I, I)                               # [D,I,c_token]
-        S_I = self.downcast_c(C_L0[None], S_I0[None])               # pool atom C_L -> token S_I
+        A_I = masked_token_mean(A_I, lay)                          # [D,I,c_token]
+        S_I = self.downcast_c(C_L0[None], S_I0[None], lay)          # pool atom C_L -> token S_I
         Q_L = Q_L_init[None] + linear(R_noisy_L, self.process_r)
         C_L = C_L0[None] + self.process_time(t_L, 0)
         S_I = S_I + self.process_time(t_I, 1)
         C_L = C_L + linear(rms_norm(C_L, self.pc_ln), self.pc_lin)
         Q_L = self.encoder(Q_L, C_L, P_LL, attn_indices)
-        A_I = self.downcast_q(Q_L, A_I, S_I)
+        A_I = self.downcast_q(Q_L, A_I, lay, S_I)
 
         D_II_self, X_L_self = None, None
         out = {}
         for _ in range(self.n_recycle):
+            dt_idx = token_indices(Xn if X_L_self is None else X_L_self)
             S_I2, Z_II2 = self.dtok(R_L_uniform, S_I, Z_II, is_ca, D_II_self=D_II_self)
-            A_I2 = self.dit(A_I, S_I2, Z_II2, dt_indices)
-            A_I3, Q_L2 = self.decoder(A_I2, S_I2, Q_L, C_L, P_LL, attn_indices)
+            A_I2 = self.dit(A_I, S_I2, Z_II2, dt_idx)
+            A_I3, Q_L2 = self.decoder(A_I2, S_I2, Q_L, C_L, P_LL, attn_indices, lay)
             R_update_L = linear(rms_norm(Q_L2, self.tor_ln), self.tor_lin)
             X_out_L = self.scale_out(R_update_L, Xn, t_L)
             logits, idx = self.seq_head(A_I3)

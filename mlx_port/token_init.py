@@ -10,8 +10,8 @@ from __future__ import annotations
 import mlx.core as mx
 import numpy as np
 
-from rfd3_mlx import (A_PER_TOK, Downcast, PairformerBlock, Transition, linear,
-                      relu, rms_norm)
+from rfd3_mlx import (Downcast, PairformerBlock, Transition, atom_token_layout,
+                      linear, relu, rms_norm)
 
 
 class OneDFeatureEmbedder:
@@ -50,7 +50,7 @@ class SinusoidalDistEmbed:
 
 
 class PositionPairDistEmbedder:
-    """blocks.PositionPairDistEmbedder (embed_frame=False)."""
+    """blocks.PositionPairDistEmbedder (embed_frame=False; no process_d in the checkpoint)."""
 
     def __init__(self, w, p):
         self.pid = w[f"{p}.process_inverse_dist.weight"]
@@ -60,8 +60,9 @@ class PositionPairDistEmbedder:
         D = ref_pos[..., :, None, :] - ref_pos[..., None, :, :]
         norm = mx.clip(mx.sum(D * D, axis=-1, keepdims=True), 1e-6, None)
         inv = 1.0 / (1.0 + norm)
-        P = linear(inv, self.pid) * vmask
-        P = P + linear(vmask.astype(mx.float32), self.pvm) * vmask
+        vm = vmask.astype(mx.float32)
+        P = linear(inv, self.pid) * vm
+        P = P + linear(vm, self.pvm) * vm
         return P
 
 
@@ -96,10 +97,18 @@ class RelPosEncoding:
         return linear(mx.array(cat.astype("float32")), self.lin)
 
 
-def pairwise_mean_pool_atom14(P, I):
-    """block_utils.pairwise_mean_pool for uniform atom14 (14 atoms/token) == block mean."""
-    c = P.shape[-1]
-    return P.reshape(I, A_PER_TOK, I, A_PER_TOK, c).mean(axis=(1, 3))
+def pairwise_token_mean(P, lay):
+    """block_utils.pairwise_mean_pool: [L,L,c] -> [I,I,c], sum over atom pairs within a
+    token pair / (count_i * count_j). Gather rows then columns into the padded grid
+    (masking padding), matching the einsum/one-hot reference for ragged atom counts."""
+    L, _, c = P.shape
+    I, A = lay["I"], lay["A"]
+    vf = lay["valid_flat"]; gi = lay["gather_idx"]; cnt = lay["counts"]
+    Prow = mx.take(P, gi, axis=0) * vf[:, None, None]              # [I*A, L, c]
+    Prow = Prow.reshape(I, A, L, c).sum(axis=1) / cnt[:, None, None]   # [I, L, c]
+    Pcol = mx.take(Prow, gi, axis=1) * vf[None, :, None]           # [I, I*A, c]
+    Pcol = Pcol.reshape(I, I, A, c).sum(axis=2) / cnt[None, :, None]   # [I, I, c]
+    return Pcol
 
 
 class TokenInitializer:
@@ -134,6 +143,7 @@ class TokenInitializer:
         L = tok_idx_np.shape[0]; I = int(tok_idx_np.max()) + 1
         is_ca = np.asarray(feats["is_ca"]); ca = mx.array(np.where(is_ca)[0])
         tok_idx = mx.array(tok_idx_np)
+        lay = atom_token_layout(tok_idx_np)      # ragged atom<->token grid (static)
         fx = {name: mx.array(np.asarray(feats[name]).astype("float32"))
               for name in set(self.emb_tok.emb) | set(self.emb_a1.emb) | set(self.emb_a2.emb)}
 
@@ -141,10 +151,12 @@ class TokenInitializer:
         S = self.emb_tok(fx, I)[None]
         S = S + self.tpt(S)
         atomf = self.emb_a1(fx, L)[None]
-        S = self.downcast_atom(atomf, S)
+        S = self.downcast_atom(atomf, S, lay)
         S = S + self.tpa(S)
         S = linear(rms_norm(S, self.psi_ln), self.psi_lin)
-        Z = linear(S, self.zi)[:, :, None, :] + linear(S, self.zj)[:, None, :, :]
+        # blocks.TokenInitializer: Z[i,j] = to_z_init_i(S)[j] + to_z_init_j(S)[i]
+        # (to_z_init_i.unsqueeze(-3) puts i on the j-axis; to_z_init_j on the i-axis).
+        Z = linear(S, self.zi)[:, None, :, :] + linear(S, self.zj)[:, :, None, :]
         Z = Z + self.rpe(feats)[None]
         tb = mx.array(np.asarray(feats["token_bonds"]).astype("float32"))[None, :, :, None]
         Z = Z + linear(tb, self.ptb)
@@ -180,6 +192,6 @@ class TokenInitializer:
         for W in self.pair_mlp:
             pm = linear(relu(pm), W)
         P = P + pm
-        pooled = pairwise_mean_pool_atom14(linear(P, self.process_pll), I)
+        pooled = pairwise_token_mean(linear(P, self.process_pll), lay)
         Z = Z + linear(pooled, self.project_pll)[None]
         return {"Q_L_init": Q_L_init, "C_L": C_L, "P_LL": P, "S_I": S[0], "Z_II": Z[0]}

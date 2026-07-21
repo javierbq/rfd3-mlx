@@ -1,17 +1,17 @@
 import MLX
 
-// block_utils.create_attention_indices — single-chain path. Returns [1, L, k] int32.
-// Transcribed from geom.py; scatter-counts done as matmul with the atom->token one-hot.
+// block_utils.create_attention_indices — regular (<=3 chain) path with the same-chain
+// restriction. `tok` is the per-position token id: atom_to_token_map for the atom level,
+// arange(I) for the token level (pass tokenCA coords as X). Returns [1, L, k] int32.
 public func createAttentionIndices(_ feats: [String: MLXArray], nKeys: Int, nSeq: Int,
-                                   X: MLXArray) -> MLXArray {
-    let Xf = X.ndim == 3 ? X[0] : X                         // [L,3]
+                                   X: MLXArray, tok tokIn: MLXArray? = nil) -> MLXArray {
+    let Xf = X.ndim == 3 ? X[0] : X                          // [L,3]
     let L = Xf.dim(0)
-    let tok = feats["atom_to_token_map"]!.asType(.int32)     // [L]
-    let I = feats["restype"]!.dim(0)
+    let tok = (tokIn ?? feats["atom_to_token_map"]!).asType(.int32)   // [L]
+    let I = feats["asym_id"]!.dim(0)                         // token count
     let k = min(nKeys, L)
     let BIG = MLXArray(Float(1e30))
 
-    // pairwise CA-agnostic atom distances
     let dd = Xf.expandedDimensions(axis: 1) - Xf.expandedDimensions(axis: 0)   // [L,L,3]
     let D = sqrt(sum(dd * dd, axis: -1))                     // [L,L]
 
@@ -34,6 +34,11 @@ public func createAttentionIndices(_ feats: [String: MLXArray], nKeys: Int, nSeq
     let fullTok = (nAtomsFI .== nAtomsPerTok.expandedDimensions(axis: 1)).asType(.int32)
     mask = mask * gatherTokPairs(fullTok)
 
+    // restrict forced sequence-neighbours to the same chain (binder vs target)
+    let asym = take(feats["asym_id"]!.asType(.int32), tok, axis: 0)            // [L] per-position chain
+    let sameChain = (asym.expandedDimensions(axis: 1) .== asym.expandedDimensions(axis: 0)).asType(.int32)
+    mask = mask * sameChain
+
     let baseMask = (gatherTokPairs(feats["unindexing_pair_mask"]!.asType(.int32)) .== 0).asType(.int32)
     mask = mask * baseMask
     let m = mask .> 0                                        // [L,L] bool
@@ -50,6 +55,9 @@ public func createAttentionIndices(_ feats: [String: MLXArray], nKeys: Int, nSeq
 
     let toFill = idxF .== BIG
     let combined = which(toFill, filler, idxF)
-    let result = sorted(combined, axis: -1).asType(.int32)
-    return result.expandedDimensions(axis: 0)               // [1,L,k]
+    let result = sorted(combined, axis: -1).asType(.int32).expandedDimensions(axis: 0)  // [1,L,k]
+    // Materialize to a fresh concrete array. The atom- and token-level index graphs both
+    // use sort/argSort on the same coords; leaving them lazy makes two live graphs that
+    // alias in mlx-swift and corrupt the gather. A CPU round-trip severs the lineage.
+    return MLXArray(result.asArray(Int32.self), [1, L, k])
 }

@@ -6,7 +6,7 @@ Verified against the captured atom-level attn indices in parity.py.
 import numpy as np
 
 
-def build_index_mask(tok_idx, n_seq_neighbours, k_max, base_mask=None):
+def build_index_mask(tok_idx, n_seq_neighbours, k_max, chain_id=None, base_mask=None):
     L = tok_idx.shape[0]
     k_max = min(k_max, L)
     I = int(tok_idx.max()) + 1
@@ -27,6 +27,9 @@ def build_index_mask(tok_idx, n_seq_neighbours, k_max, base_mask=None):
     full_token_mask = n_atoms_fi == n_atoms_per_token[:, None]        # [I,I]
     full_token_mask = full_token_mask[tok_idx[:, None], tok_idx[None, :]]
     mask = mask & full_token_mask
+    # restrict sequence-local neighbours to the same chain (binder vs target)
+    if chain_id is not None:
+        mask = mask & (chain_id[:, None] == chain_id[None, :])
     if base_mask is not None:
         mask = mask & base_mask
     return mask
@@ -47,15 +50,19 @@ def extend_index_mask_with_neighbours(mask, D_LL, k):
     return idxs.astype(np.int64)
 
 
-def get_sparse_attention_indices(tok_idx, D_LL, n_seq_neighbours, k_max, base_mask=None):
-    mask = build_index_mask(tok_idx, n_seq_neighbours, k_max, base_mask)
+def get_sparse_attention_indices(tok_idx, D_LL, n_seq_neighbours, k_max,
+                                 chain_id=None, base_mask=None):
+    mask = build_index_mask(tok_idx, n_seq_neighbours, k_max, chain_id=chain_id,
+                            base_mask=base_mask)
     idxs = extend_index_mask_with_neighbours(mask, D_LL, k_max)
     idxs = np.sort(idxs, axis=-1)
     return idxs
 
 
 def create_attention_indices(feats, n_attn_keys, n_attn_seq_neighbours, X_L, tok_idx=None):
-    """Returns [1, L, k] int neighbor indices. Single-chain path (get_sparse)."""
+    """Returns [1, L, k] int neighbor indices. Regular (<=3 chain) path; adds the
+    same-chain restriction (block_utils.build_index_mask) so cross-chain pairs are
+    only added as k-NN fillers, not as forced sequence neighbours."""
     tok_idx = np.asarray(feats["atom_to_token_map"] if tok_idx is None else tok_idx).astype(np.int64)
     X = np.asarray(X_L).astype(np.float64)
     if X.ndim == 3:
@@ -63,7 +70,9 @@ def create_attention_indices(feats, n_attn_keys, n_attn_seq_neighbours, X_L, tok
     D = np.linalg.norm(X[:, None, :] - X[None, :, :], axis=-1)     # [L,L]
     L = tok_idx.shape[0]
     upm = np.asarray(feats["unindexing_pair_mask"])
-    base_mask = ~upm[tok_idx[:, None], tok_idx[None, :]]           # [L,L]
+    base_mask = ~upm[tok_idx[:, None], tok_idx[None, :]]           # [L,L] (upm symmetric)
+    chain_id = np.asarray(feats["asym_id"])[tok_idx] if "asym_id" in feats else None
     k_actual = min(n_attn_keys, L)
-    idxs = get_sparse_attention_indices(tok_idx, D, n_attn_seq_neighbours, k_actual, base_mask)
+    idxs = get_sparse_attention_indices(tok_idx, D, n_attn_seq_neighbours, k_actual,
+                                        chain_id=chain_id, base_mask=base_mask)
     return idxs[None]                                              # [1,L,k]

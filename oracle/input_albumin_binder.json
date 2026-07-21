@@ -1,0 +1,10 @@
+{
+  "albumin_binder": {
+    "input": "/Users/jcastellanos/repos/rfd3-ios/oracle/targets/1AO6.pdb",
+    "contig": "55-55,/0,A208-297",
+    "select_hotspots": "A245,A248,A250",
+    "length": "145-145",
+    "infer_ori_strategy": "hotspots",
+    "redesign_motif_sidechains": false
+  }
+}

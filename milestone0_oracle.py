@@ -213,6 +213,7 @@ class CaptureEngine(RFD3InferenceEngine):
         CAP["dtok_internal"] = dti
         CAP["feats"] = feats
         CAP["Xn"] = Xn
+        CAP["coord_to_be_noised"] = cpu(ex["coord_atom_lvl_to_be_noised"])
         CAP["t"] = t
         CAP["init_out"] = init_out
         CAP["dm_out"] = dm_out
@@ -237,6 +238,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", default="uncond50")
     ap.add_argument("--length", default="50")
+    ap.add_argument("--input_json", default=None,
+                    help="Path to a JSON inputs dict (binder/motif design). Overrides --length.")
     ap.add_argument("--timesteps", type=int, default=20)
     ap.add_argument("--n_recycle", type=int, default=2)
     ap.add_argument("--seed", type=int, default=0)
@@ -250,8 +253,11 @@ def main():
     outdir.mkdir(exist_ok=True)
     (outdir / "out").mkdir(exist_ok=True)
 
-    # tiny unconditional monomer input
-    inputs = {args.name: {"length": str(args.length)}}
+    # input spec: either a full JSON (binder/motif design) or a tiny uncond monomer
+    if args.input_json:
+        inputs = json.loads(Path(args.input_json).read_text())
+    else:
+        inputs = {args.name: {"length": str(args.length)}}
     inputs_path = outdir / f"input_{args.name}.json"
     inputs_path.write_text(json.dumps(inputs, indent=2))
 
@@ -282,8 +288,8 @@ def main():
 
     # -------- serialize fixtures --------
     arrays, meta = {}, {}
-    for key in ["feats", "Xn", "t", "init_out", "dm_out", "blocks", "dt_indices",
-                "dtok_internal"]:
+    for key in ["feats", "Xn", "coord_to_be_noised", "t", "init_out", "dm_out",
+                "blocks", "dt_indices", "dtok_internal"]:
         if key in CAP:
             flatten(CAP[key], key, arrays, meta)
     for key in ["rollout_coords", "rollout_resname", "rollout_atom_name"]:
