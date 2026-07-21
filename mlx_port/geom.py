@@ -79,14 +79,18 @@ def create_attention_indices(feats, n_attn_keys, n_attn_seq_neighbours, X_L, tok
     only added as k-NN fillers, not as forced sequence neighbours."""
     tok_idx = np.asarray(feats["atom_to_token_map"] if tok_idx is None else tok_idx).astype(np.int64)
     X = np.asarray(X_L).astype(np.float64)
-    if X.ndim == 3:
-        X = X[0]
-    D = np.linalg.norm(X[:, None, :] - X[None, :, :], axis=-1)     # [L,L]
+    if X.ndim == 2:
+        X = X[None]                                               # [1,L,3]
+    Dn = X.shape[0]
     L = tok_idx.shape[0]
     upm = np.asarray(feats["unindexing_pair_mask"])
     base_mask = ~upm[tok_idx[:, None], tok_idx[None, :]]           # [L,L] (upm symmetric)
     chain_id = np.asarray(feats["asym_id"])[tok_idx] if "asym_id" in feats else None
     k_actual = min(n_attn_keys, L)
-    idxs = get_sparse_attention_indices(tok_idx, D, n_attn_seq_neighbours, k_actual,
-                                        chain_id=chain_id, base_mask=base_mask)
-    return idxs[None]                                              # [1,L,k]
+    # One neighbour set per trajectory (coords differ across the batch). Dn=1 -> [1,L,k].
+    outs = []
+    for d in range(Dn):
+        Dm = np.linalg.norm(X[d][:, None, :] - X[d][None, :, :], axis=-1)   # [L,L]
+        outs.append(get_sparse_attention_indices(tok_idx, Dm, n_attn_seq_neighbours, k_actual,
+                                                 chain_id=chain_id, base_mask=base_mask))
+    return np.stack(outs, axis=0)                                 # [Dn,L,k]

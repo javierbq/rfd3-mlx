@@ -432,14 +432,17 @@ class DiffusionTokenEncoder:
         S = S_init_I
         for t in self.tr1:
             S = S + t(S)
-        Z = Z_init_II if Z_init_II.ndim == 4 else Z_init_II[None]   # [B,I,I,c_z]
-        B, I = Z.shape[0], Z.shape[1]
+        Z = Z_init_II if Z_init_II.ndim == 4 else Z_init_II[None]   # [1 or B, I, I, c_z] (shared init)
         ca = mx.array(np.where(np.asarray(is_ca))[0])
-        R_ca = mx.take(R_L, ca, axis=1)                             # [B,I,3]
-        D_LL = bucketize_distogram(R_ca, self.sigma_data, n_bins=self.n_bins)  # [B,I,I,65]
+        Db = R_L.shape[0]                                           # trajectory batch
+        I = Z.shape[1]
+        R_ca = mx.take(R_L, ca, axis=1)                             # [Db,I,3]
+        D_LL = bucketize_distogram(R_ca, self.sigma_data, n_bins=self.n_bins)  # [Db,I,I,65]
         if D_II_self is None:
-            D_II_self = mx.zeros((B, I, I, self.n_bins))
-        Z = mx.concatenate([Z, D_LL, D_II_self], axis=-1)          # [B,I,I,258]
+            D_II_self = mx.zeros((Db, I, I, self.n_bins))
+        if Z.shape[0] == 1 and Db > 1:                             # broadcast shared Z_init over batch
+            Z = mx.broadcast_to(Z, (Db, I, I, Z.shape[-1]))
+        Z = mx.concatenate([Z, D_LL, D_II_self], axis=-1)          # [Db,I,I,258]
         Z = linear(rms_norm(Z, self.pz_ln), self.pz_lin)           # -> c_z
         for t in self.tr2:
             Z = Z + t(Z)
@@ -677,7 +680,8 @@ class DiffusionModule:
             # LocalTokenTransformer: create_attention_indices on the per-token CA of the
             # current raw coords (X_noisy on recycle 0, self-cond prediction after).
             # n_keys=128, n_local_tokens=32 (dt config). Full for I<=128, sparse above.
-            tok_ca = np.asarray(X_raw)[0][ca_np]                    # [I,3]
+            # Per-trajectory (batch): [D,I,3] -> [D,I,k] (each traj its own neighbours).
+            tok_ca = np.asarray(X_raw)[:, ca_np, :]                 # [D,I,3]
             return mx.array(create_attention_indices(feats, 128, 32, tok_ca,
                                                      tok_idx=tok_arange))
 
