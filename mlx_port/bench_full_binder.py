@@ -11,17 +11,25 @@ import numpy as np
 import mlx.core as mx
 
 mx.set_default_device(mx.gpu)
-try: mx.set_cache_limit(2 * 1024 ** 3)   # cap the MLX buffer cache (transient peak still spikes)
-except Exception: pass
+import rfd3_mlx as R
 from featurizer import parse_pdb, featurize_binder
 from sampler import Sampler
 
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 10
 STEPS = int(sys.argv[2]) if len(sys.argv) > 2 else 200
 BLEN = int(sys.argv[3]) if len(sys.argv) > 3 else 60
-BATCH = int(sys.argv[4]) if len(sys.argv) > 4 else 4
+# batch>1 helps only SMALL targets. For full HSA the ~27 GB transient atom-pair dominates each
+# step, so batching amplifies allocation churn and is *slower* than D=1 (measured) — default 1.
+BATCH = int(sys.argv[4]) if len(sys.argv) > 4 else 1
+PREC = sys.argv[5] if len(sys.argv) > 5 else "bf16"   # fp32 | int8 | bf16
+# a cache cap only helps (avoids OOM) when batching; for D=1 it just thrashes the big transient.
+if BATCH > 1:
+    try: mx.set_cache_limit(8 * 1024 ** 3)
+    except Exception: pass
 H = Path(__file__).resolve().parent.parent
-out = H / "bench" / "albumin_full_binders"; out.mkdir(parents=True, exist_ok=True)
+# separate output dir per precision so runs don't clobber the fp32 baseline
+out = H / "bench" / ("albumin_full_binders" + ("" if PREC == "fp32" else f"_{PREC}"))
+out.mkdir(parents=True, exist_ok=True)
 
 res = parse_pdb(str(H / "oracle/targets/1AO6.pdb"))
 target = sorted([r for r in res if r["chain"] == "A" and "CA" in r["atoms"]], key=lambda r: r["resSeq"])
@@ -33,6 +41,9 @@ I = feats["asym_id"].shape[0]; L = feats["atom_to_token_map"].shape[0]
 print(f"featurized: {I} tokens, {L} atoms ({time.time()-t0:.1f}s)")
 
 w = mx.load(str(H / "weights/rfd3_core.safetensors"))
+if PREC == "int8":   w = R.quantize_weights(w, 8)
+elif PREC == "bf16": w = R.to_bf16(w)
+print(f"precision: {PREC} | batch: {BATCH}")
 tok = feats["atom_to_token_map"].astype(int); asym = feats["asym_id"].astype(int)
 isca = feats["is_ca"].astype(bool); motif = feats["is_motif_atom_with_fixed_coord"].astype(bool)
 c0 = np.asarray(coord).reshape(L, 3)
