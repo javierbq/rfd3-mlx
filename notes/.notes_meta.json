@@ -1,13 +1,13 @@
 {
-  "last_entry": 4,
+  "last_entry": 5,
   "current_section": 1,
   "created": "2026-07-20",
   "sections": [
     {
       "file": "notes_section_01.md",
-      "entries": [1, 4],
+      "entries": [1, 5],
       "size_mb": 0.4,
-      "description": "RFD3 → iPhone/iPad port: MLX reimplementation verified end-to-end vs PyTorch (M0+M1); MLX-vs-MPS benchmark; int8/int4 quantization sweep (M2); on-device de-novo binder design + featurizer + full-HSA benchmark (M4)"
+      "description": "RFD3 → iPhone/iPad port: MLX reimplementation verified end-to-end vs PyTorch (M0+M1); MLX-vs-MPS benchmark; int8/int4 quantization sweep (M2); on-device de-novo binder design + featurizer + full-HSA benchmark (M4); full-HSA sampling speed campaign — 3.2× via cache cap + argpartition + GPU index + bf16 (M5)"
     }
   ]
 }

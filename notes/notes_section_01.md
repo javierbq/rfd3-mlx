@@ -294,3 +294,76 @@ designability-validated binders** — MPNN redesign + refold self-consistency is
   `mlx_port/bench_full_binder.py`; fix in `mlx_port/rfd3_mlx.py` (`1 - m`, not `~m`)
 
 ---
+
+## Entry 5 - [2026-07-22]
+
+**Git State**: `b435452` | clean (branch `rfd3-binder-ondevice`)
+**Working Directory**: `/Users/jcastellanos/repos/rfd3-ios`
+
+### Summary
+
+Speed-optimization campaign for full-HSA binder sampling (the M4 benchmark, 638 tokens /
+5439 atoms). Started from the question "can we run trajectories in parallel to use the spare
+RAM?" and profiled first — which redirected the whole effort. Landed **3.2× faster per design
+with quality statistically unchanged**, driven mostly by memory hygiene, not parallelism.
+
+### Commands/Analysis
+
+Per-step profiling (D=1 full HSA) showed the step was ~50% CPU (NumPy neighbour-index build:
+a 5439-wide distance matrix + full argsort, every step) and ~50% GPU network. Investigated
+each lever with isolated experiments (`mlx_port/bench_full_binder.py [N] [steps] [blen] [batch]
+[prec]`, and ad-hoc probes):
+
+```bash
+# final config (bf16 + 4GB cache cap + argpartition + GPU index, D=1):
+python bench_full_binder.py 10 200 60 1 bf16   # -> bench/albumin_full_binders_bf16/
+```
+
+### Results
+
+Isolated findings (full HSA, D=1):
+- **MLX buffer-cache cap ~2.3×** (6.95→2.95 s/step). Peak unchanged (~27 GB transient); without
+  a cap MLX hoards freed buffers to that peak and the resident bloat causes per-step allocation
+  churn. Biggest single win — and a reversal of my initial wrong call that the cap "thrashed".
+- **argpartition top-k** replacing the full argsort — **byte-identical** indices, atom-index
+  1831→968 ms. Ported to Swift too (on-device).
+- **GPU-ified index build** (`create_attention_indices_mlx`, translated from Swift) — **100.000%
+  identical** indices, index build 1563→368 ms (~4×), moved off CPU.
+- **bf16 compute** −14%, quality intact; **int8** −7% and 3.5× smaller weights (on-device pick).
+- **Batching D>1**: helps small targets but is *slower* for full HSA (transient peak dominates,
+  D=8 → 41 GB > RAM). Kept for small targets; default D=1.
+
+End-to-end, 10 designs each:
+
+| | original | optimized |
+|---|---|---|
+| config | fp32, argsort, no cache | bf16 + 4 GB cache + argpartition + GPU index |
+| time/design | 1058 ± 160 s | **334 ± 9 s** (**3.2×**) |
+| ms/step | 5288 | 1668 |
+| CA-CA valid | 98% | 97 ± 2% |
+| interface min | 3.14 Å | 3.28 ± 0.90 Å |
+| contacts <8 Å | 131 | 131 ± 49 |
+| binder→hotspot | 7.4 Å | 6.7 ± 2.6 Å |
+| target drift | 0.000 | 0.000 |
+
+### Conclusion
+
+Full-HSA sampling was **allocation-bound, not compute-bound** — the headline lesson. The
+parallelism question pointed at the right area (per-step overhead) but the payoff was memory
+hygiene, not batching or precision: a one-line **buffer-cache cap gave ~2.3×**, and stacking
+argpartition (~1.25×), a GPU-resident index build (~1.4×), and bf16 (~1.14×) compounded to
+**3.2× (1058→334 s/design)** with **variance collapsed** (±160→±9 s) and quality statistically
+identical (validity, contacts, drift all unchanged; drift exactly 0.000). Batching, the original
+hypothesis, was *counterproductive* for full HSA (transient-peak-bound) and is retained only for
+small targets. The remaining structural lever is the chunked/local atom-pair (collapse the 27 GB
+transient) — it would unlock batching for full HSA and whole-protein targets on-device.
+
+### Details
+
+- [Optimized 10-design stats](../bench/albumin_full_binders_bf16/stats.csv) (git-tracked)
+- Commits (branch `rfd3-binder-ondevice`): `cd64f75` argpartition · `86abd8a` argPartition (Swift)
+  · `0c1929e` batched D>1 · `87dc061` bf16 · `91a5db3` cache cap · `1bd0e99` GPU index · `b435452`
+  optimized benchmark data
+- New: `create_attention_indices_mlx` + `to_bf16` in `mlx_port/{geom,rfd3_mlx}.py`
+
+---
