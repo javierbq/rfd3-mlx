@@ -11,6 +11,12 @@ import numpy as np
 import mlx.core as mx
 
 mx.set_default_device(mx.gpu)
+# Cap the MLX buffer cache. Measured ~2.3x faster than no cap (6.95 -> 2.95 s/step, full HSA):
+# without a cap MLX hoards freed buffers up to the ~27 GB transient peak, and that resident
+# bloat causes per-step allocation churn. The cap doesn't lower the peak, it keeps the process
+# lean between steps. 4 GB is the knee (1/2/4 GB ~= 3.26/3.03/2.95 s/step).
+try: mx.set_cache_limit(4 * 1024 ** 3)
+except Exception: pass
 import rfd3_mlx as R
 from featurizer import parse_pdb, featurize_binder
 from sampler import Sampler
@@ -18,14 +24,9 @@ from sampler import Sampler
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 10
 STEPS = int(sys.argv[2]) if len(sys.argv) > 2 else 200
 BLEN = int(sys.argv[3]) if len(sys.argv) > 3 else 60
-# batch>1 helps only SMALL targets. For full HSA the ~27 GB transient atom-pair dominates each
-# step, so batching amplifies allocation churn and is *slower* than D=1 (measured) — default 1.
+# batch>1 helps only SMALL targets; for full HSA it amplifies the transient and is slower (D=1 wins).
 BATCH = int(sys.argv[4]) if len(sys.argv) > 4 else 1
 PREC = sys.argv[5] if len(sys.argv) > 5 else "bf16"   # fp32 | int8 | bf16
-# a cache cap only helps (avoids OOM) when batching; for D=1 it just thrashes the big transient.
-if BATCH > 1:
-    try: mx.set_cache_limit(8 * 1024 ** 3)
-    except Exception: pass
 H = Path(__file__).resolve().parent.parent
 # separate output dir per precision so runs don't clobber the fp32 baseline
 out = H / "bench" / ("albumin_full_binders" + ("" if PREC == "fp32" else f"_{PREC}"))

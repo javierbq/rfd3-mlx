@@ -27,6 +27,16 @@ import numpy as np
 import mlx.core as mx
 
 from geom import create_attention_indices
+import os as _os
+
+def _memdbg(tag, *arrs):
+    """Guarded phase-wise peak-memory probe (RFD3_MEMDEBUG=1): eval, print active/peak, reset."""
+    if not _os.environ.get("RFD3_MEMDEBUG"):
+        return
+    mx.eval(*arrs)
+    print(f"    [mem] {tag:16s} active {mx.get_active_memory()/1e9:6.2f} GB  peak {mx.get_peak_memory()/1e9:6.2f} GB", flush=True)
+    try: mx.reset_peak_memory()
+    except Exception: pass
 
 
 # ----------------------------------------------------------------------------
@@ -723,14 +733,18 @@ class DiffusionModule:
         C_L = C_L + linear(rms_norm(C_L, self.pc_ln), self.pc_lin)
         Q_L = self.encoder(Q_L, C_L, P_LL, attn_indices)
         A_I = self.downcast_q(Q_L, A_I, lay, S_I)
+        _memdbg("encoder", Q_L, A_I)
 
         D_II_self, X_L_self = None, None
         out = {}
         for _ in range(self.n_recycle):
             dt_idx = token_indices(Xn if X_L_self is None else X_L_self)
             S_I2, Z_II2 = self.dtok(R_L_uniform, S_I, Z_II, is_ca, D_II_self=D_II_self)
+            _memdbg("dtok", S_I2, Z_II2)
             A_I2 = self.dit(A_I, S_I2, Z_II2, dt_idx)
+            _memdbg("dit", A_I2)
             A_I3, Q_L2 = self.decoder(A_I2, S_I2, Q_L, C_L, P_LL, attn_indices, lay)
+            _memdbg("decoder", A_I3, Q_L2)
             R_update_L = linear(rms_norm(Q_L2, self.tor_ln), self.tor_lin)
             X_out_L = self.scale_out(R_update_L, Xn, t_L)
             logits, idx = self.seq_head(A_I3)
