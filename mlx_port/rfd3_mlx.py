@@ -26,7 +26,7 @@ import numpy as np
 
 import mlx.core as mx
 
-from geom import create_attention_indices
+from geom import create_attention_indices_mlx
 import os as _os
 
 def _memdbg(tag, *arrs):
@@ -704,10 +704,9 @@ class DiffusionModule:
             # LocalTokenTransformer: create_attention_indices on the per-token CA of the
             # current raw coords (X_noisy on recycle 0, self-cond prediction after).
             # n_keys=128, n_local_tokens=32 (dt config). Full for I<=128, sparse above.
-            # Per-trajectory (batch): [D,I,3] -> [D,I,k] (each traj its own neighbours).
-            tok_ca = np.asarray(X_raw)[:, ca_np, :]                 # [D,I,3]
-            return mx.array(create_attention_indices(feats, 128, 32, tok_ca,
-                                                     tok_idx=tok_arange))
+            # Per-trajectory (batch): [D,I,3] -> [D,I,k] (each traj its own neighbours). GPU path.
+            tok_ca = mx.take(X_raw, ca, axis=1)                     # [D,I,3] (stays on GPU)
+            return create_attention_indices_mlx(feats, 128, 32, tok_ca, tok_idx=tok_arange)
 
         Q_L_init = mx.array(init_out["Q_L_init"])
         C_L0 = mx.array(init_out["C_L"])

@@ -18,7 +18,7 @@ import mlx.core as mx
 
 import rfd3_mlx as R
 from token_init import TokenInitializer
-from geom import create_attention_indices
+from geom import create_attention_indices_mlx
 
 
 def edm_noise_schedule(num_timesteps, sigma_data=16, s_min=4e-4, s_max=160, p=7):
@@ -67,7 +67,7 @@ class Sampler:
             X_noisy = X_L + eps
             # atom-level neighbor indices from current coords (token-level indices are
             # regenerated per-recycle inside the diffusion module from X_noisy[is_ca]).
-            attn_idx = mx.array(create_attention_indices(feats, 128, 2, np.asarray(X_noisy)))
+            attn_idx = create_attention_indices_mlx(feats, 128, 2, X_noisy)   # GPU, no CPU roundtrip
             t_vec = mx.array(np.full((D,), t_hat, dtype="float32"))
             out = self.dm(X_noisy, t_vec, feats, init_out, attn_idx, None)
             X_den = out["X_L"]

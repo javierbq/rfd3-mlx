@@ -94,3 +94,51 @@ def create_attention_indices(feats, n_attn_keys, n_attn_seq_neighbours, X_L, tok
         outs.append(get_sparse_attention_indices(tok_idx, Dm, n_attn_seq_neighbours, k_actual,
                                                  chain_id=chain_id, base_mask=base_mask))
     return np.stack(outs, axis=0)                                 # [Dn,L,k]
+
+
+def create_attention_indices_mlx(feats, n_attn_keys, n_attn_seq_neighbours, X_L, tok_idx=None):
+    """GPU (MLX) port of create_attention_indices — mirrors the verified Swift createAttentionIndices,
+    vectorised over the trajectory batch. Moves the per-step distance + top-k off the CPU/NumPy hot
+    path onto the GPU. Returns int32 [D,L,k]. Equivalent to the numpy version (float32 vs float64
+    distances can flip at most a handful of k-boundary ties; attention is permutation-invariant)."""
+    import mlx.core as mx
+    X = X_L if isinstance(X_L, mx.array) else mx.array(np.asarray(X_L, dtype=np.float32))
+    if X.ndim == 2:
+        X = X[None]                                               # [D,L,3]
+    Dn, L = X.shape[0], X.shape[1]
+    tok = mx.array(np.asarray(feats["atom_to_token_map"] if tok_idx is None else tok_idx).astype(np.int32))
+    I = int(np.asarray(feats["asym_id"]).shape[0])
+    asym = mx.array(np.asarray(feats["asym_id"]).astype(np.int32))
+    upm = mx.array(np.asarray(feats["unindexing_pair_mask"]).astype(np.int32))
+    k = min(n_attn_keys, L)
+    BIG = mx.array(1e30, dtype=mx.float32)
+
+    def gpairs(m):                                                # [I,I] -> [L,L]
+        return mx.take(mx.take(m, tok, axis=0), tok, axis=1)
+
+    onehot = (tok[:, None] == mx.arange(I)).astype(mx.float32)    # [L,I]
+    napt = mx.sum(onehot, axis=0)                                 # [I]
+    tar = mx.arange(I)
+    tmask = (mx.abs(tar[:, None] - tar[None, :]) <= n_attn_seq_neighbours).astype(mx.int32)
+    aar = mx.arange(L)
+    mask = gpairs(tmask) * (mx.abs(aar[:, None] - aar[None, :]) <= (k // 2)).astype(mx.int32)
+    fully = (mx.matmul(mask.astype(mx.float32), onehot) == napt[None, :]).astype(mx.float32)
+    full_tok = (mx.matmul(onehot.T, fully) == napt[:, None]).astype(mx.int32)
+    mask = mask * gpairs(full_tok)
+    asym_l = mx.take(asym, tok, axis=0)
+    mask = mask * (asym_l[:, None] == asym_l[None, :]).astype(mx.int32)
+    mask = mask * (gpairs(upm) == 0).astype(mx.int32)
+    m = mask > 0                                                  # [L,L]
+
+    all_idx = mx.broadcast_to(mx.arange(L).astype(mx.float32)[None, :], (L, L))
+    idxF = mx.where(m, all_idx, BIG)                              # [L,L] forced (coord-independent)
+    idxF = mx.sort(mx.partition(idxF, kth=k - 1, axis=1)[:, :k], axis=1)          # [L,k]
+    toFill = (idxF == BIG)[None]                                  # [1,L,k]
+
+    dist = mx.sqrt(mx.sum((X[:, :, None, :] - X[:, None, :, :]) ** 2, axis=-1))   # [D,L,L]
+    D2 = mx.where(m[None], BIG, dist)
+    part = mx.argpartition(D2, kth=k - 1, axis=-1)[..., :k]       # [D,L,k]
+    order = mx.argsort(mx.take_along_axis(D2, part, axis=-1), axis=-1)
+    filler = mx.flip(mx.take_along_axis(part, order, axis=-1).astype(mx.float32), axis=-1)  # best last
+    combined = mx.where(toFill, filler, idxF[None])
+    return mx.sort(combined, axis=-1).astype(mx.int32)            # [D,L,k]
