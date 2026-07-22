@@ -31,3 +31,9 @@ swift/.swiftpm/
 *.xcarchive/
 *.ipa
 .DS_Store
+
+# RFD3Kit deliverable: track sources + Package.resolved, not build products or built packs
+RFD3Kit/.build/
+RFD3Kit/.swiftpm/
+dist/
+*.rfd3pack/
