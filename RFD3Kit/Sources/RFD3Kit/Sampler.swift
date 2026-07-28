@@ -31,20 +31,34 @@ public struct Sampler {
     /// coords and are never noised (binder design); diffused atoms start from 0 + noise.
     /// onStep(done, total) is called after each denoising step (background thread) so the UI
     /// can drive a progress bar + ETA. `phase` reports the one-time setup vs the sampling loop.
+    /// UNGUARDED. This is the engine entry point and it does not check input size: peak
+    /// allocation is quadratic in atom count, and exceeding what Metal can wire aborts the
+    /// PROCESS with SIGABRT from a Metal completion handler — uncatchably. Callers must
+    /// pre-flight, which `RFD3Model.designBinder` does via `RFD3Model.preflight`. Prefer that
+    /// entry point; if you call this directly, run `RFD3Budget.check` first.
     public func generate(_ feats: [String: MLXArray], D: Int = 1,
                          coordToBeNoised: MLXArray? = nil,
                          onPhase: ((String) -> Void)? = nil,
                          onStep: ((Int, Int) -> Void)? = nil) -> Result {
+        // MLX's cache/memory limits are process-global; set them only for the duration of this
+        // rollout so the host's other MLX workloads (MPNNKit, Boltz-2) keep their own tuning.
+        MLXLimits.withLimits(cacheLimit: MLXLimits.samplingCacheLimit,
+                             memoryLimit: MLXLimits.samplingMemoryLimit) {
+            rollout(feats, D: D, coordToBeNoised: coordToBeNoised,
+                    onPhase: onPhase, onStep: onStep)
+        }
+    }
+
+    private func rollout(_ feats: [String: MLXArray], D: Int,
+                         coordToBeNoised: MLXArray?,
+                         onPhase: ((String) -> Void)?,
+                         onStep: ((Int, Int) -> Void)?) -> Result {
         MLXRandom.seed(seed)
         let L = feats["atom_to_token_map"]!.dim(0)
         let ca = caIndices(feats["is_ca"]!)
         let lay = AtomTokenLayout(feats["atom_to_token_map"]!)
         // keep=1 for diffused atoms, 0 for fixed motif (target) atoms
         let keep = (1 - feats["is_motif_atom_with_fixed_coord"]!.asType(.float32)).reshaped([1, L, 1])
-        // Cap the Metal buffer cache: token_init builds many dense [L,L,c] pair tensors, and
-        // MLX otherwise caches freed buffers, ballooning the footprint (~7 GB) past the iOS
-        // per-app limit. A small cache keeps peak near the live set (fits an 8 GB phone).
-        GPU.set(cacheLimit: 96 * 1024 * 1024)
         onPhase?("Embedding target…")
         let io = ti(feats)
         // Force token_init to evaluate (and free its intermediates) before the sampling loop.

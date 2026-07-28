@@ -43,6 +43,11 @@ public struct RFD3Model {
         public var nRecycle: Int = 2
         /// RNG seed — different seeds give independent designs.
         public var seed: UInt64 = 0
+        /// Memory the design may peak at, in bytes. `nil` uses `RFD3Budget.defaultBudgetBytes()`
+        /// (a conservative fraction of physical memory). Hosts that hold a renderer and other
+        /// models alongside this should pass their own figure — the design is refused rather
+        /// than aborting the process. See `RFD3Budget`.
+        public var memoryBudgetBytes: Int? = nil
         /// Per-step progress callback `(step, total)`, invoked on the calling (background) thread.
         public var onProgress: ((Int, Int) -> Void)? = nil
         public init() {}
@@ -97,16 +102,39 @@ public struct RFD3Model {
 
     /// Design one binder against `target`. Synchronous and compute-heavy — call off the main
     /// thread. A full-HSA-scale target is minutes on an A17-class GPU (fewer steps = faster).
-    public func designBinder(target: [Residue], options: Options = Options()) throws -> Result {
-        precondition(!target.isEmpty, "target has no residues")
-        let pdbResidues = target.map { r -> PDBResidue in
-            PDBResidue(chain: Character(UnicodeScalar(UInt8(65 + (r.chain % 26)))), resSeq: r.resSeq,
-                       resName: r.resName,
-                       atoms: r.atoms.map { PDBAtom(name: $0.name, element: String($0.name.first ?? "C"),
-                                                    xyz: ($0.xyz.x, $0.xyz.y, $0.xyz.z)) })
-        }
-        let fset = Featurizer.binderDesign(target: pdbResidues, hotspots: options.hotspots,
+    /// Validate options, featurize, and refuse the design if its predicted peak allocation
+    /// exceeds `budgetBytes`. Featurization is pure CPU array assembly, so this runs to
+    /// completion without touching the GPU — which is the point: an over-budget design must be
+    /// rejected *before* mlx can abort the process. See `RFD3Budget`.
+    ///
+    /// Static and weight-free so the guard is testable without a model pack.
+    public static func preflight(target: [Residue], options: Options = Options(),
+                                 budgetBytes: Int? = nil) throws -> FeatSet {
+        try preflight(target: target.map(Self.pdbResidue), options: options,
+                      budgetBytes: budgetBytes)
+    }
+
+    static func preflight(target: [PDBResidue], options: Options,
+                          budgetBytes: Int?) throws -> FeatSet {
+        guard !target.isEmpty else { throw RFD3ModelError.emptyTarget }
+        try RFD3Budget.validate(options: options)
+        let fset = Featurizer.binderDesign(target: target, hotspots: options.hotspots,
                                            binderLen: options.binderLength)
+        try RFD3Budget.check(atoms: RFD3Budget.atomCount(of: fset),
+                             budgetBytes: budgetBytes ?? RFD3Budget.defaultBudgetBytes())
+        return fset
+    }
+
+    static func pdbResidue(_ r: Residue) -> PDBResidue {
+        PDBResidue(chain: Character(UnicodeScalar(UInt8(65 + (r.chain % 26)))), resSeq: r.resSeq,
+                   resName: r.resName,
+                   atoms: r.atoms.map { PDBAtom(name: $0.name, element: String($0.name.first ?? "C"),
+                                                xyz: ($0.xyz.x, $0.xyz.y, $0.xyz.z)) })
+    }
+
+    public func designBinder(target: [Residue], options: Options = Options()) throws -> Result {
+        let fset = try Self.preflight(target: target, options: options,
+                                      budgetBytes: options.memoryBudgetBytes)
         let t0 = Date()
         let r = Sampler(pack.weights, numTimesteps: options.numTimesteps, nRecycle: options.nRecycle,
                         seed: options.seed)
@@ -136,5 +164,34 @@ public struct RFD3Model {
 
 public enum RFD3ModelError: Error, CustomStringConvertible {
     case noTargetFound
-    public var description: String { "no suitable protein target found in the supplied PDB" }
+    case emptyTarget
+    case invalidBinderLength(Int)
+    case invalidTimesteps(Int)
+    case invalidRecycles(Int)
+    /// The design was refused before any GPU work because its predicted peak allocation exceeds
+    /// the memory budget. See `RFD3Budget` for why this is a hard refusal and not a caught error.
+    case inputTooLarge(atoms: Int, maxAtoms: Int, predictedPeakBytes: Int, budgetBytes: Int)
+
+    public var description: String {
+        switch self {
+        case .noTargetFound:
+            return "no suitable protein target found in the supplied PDB"
+        case .emptyTarget:
+            return "target has no residues"
+        case .invalidBinderLength(let n):
+            return "binderLength must be at least 1, got \(n)"
+        case .invalidTimesteps(let n):
+            return "numTimesteps must be at least 2 (1 divides by zero in the EDM schedule), got \(n)"
+        case .invalidRecycles(let n):
+            return "nRecycle must be at least 1, got \(n)"
+        case .inputTooLarge(let atoms, let maxAtoms, let predicted, let budget):
+            let gb = { (b: Int) in String(format: "%.1f GB", Double(b) / 1e9) }
+            return """
+                design is too large to run safely: \(atoms) atoms would peak at ~\(gb(predicted)), \
+                over the \(gb(budget)) budget (max ~\(maxAtoms) atoms). Reduce binderLength — a \
+                binder residue costs 14 atoms versus ~5–8 for a target residue — or shrink the \
+                target selection.
+                """
+        }
+    }
 }
