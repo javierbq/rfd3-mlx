@@ -9,16 +9,40 @@ golden-vector parity; fixed target held at drift 0.000 Å).
 
 ## Install into an Xcode app (e.g. RayMol)
 
-RFD3Kit is a normal SPM package — add it the way RayMol already adds its local packages
-(*File ▸ Add Package Dependencies… ▸ Add Local…* → this directory), or in `project.yml` / `Package.swift`:
+RFD3Kit is a normal SPM package. **The manifest lives at the REPOSITORY ROOT, not in this
+directory** — SPM has no subdirectory support for git dependencies, so a manifest under `RFD3Kit/`
+could only ever be consumed as a local `.package(path:)`, which cannot be checked in. Depend on the
+repo URL:
 
 ```swift
-.package(path: "../rfd3-ios/RFD3Kit")     // sibling-repo checkout
-// target dependency: .product(name: "RFD3Kit", package: "RFD3Kit")
+.package(url: "https://github.com/javierbq/rfd3-mlx.git", from: "0.1.0")
+// target dependency: .product(name: "RFD3Kit", package: "rfd3-mlx")
 ```
 
+⚠️ The `package:` identity is **`rfd3-mlx`** — SPM derives it from the last path component of the
+URL, *not* from this manifest's `name: "RFD3Kit"`. (For a local `.package(path:)` it is the
+directory name instead, e.g. `rfd3-ios`.) Writing `package: "RFD3Kit"` fails with
+`unknown package 'RFD3Kit' in dependencies of target …`.
+
+XcodeGen (`project.yml`), following the MPNNKit precedent:
+
+```yaml
+packages:
+  rfd3-mlx:
+    url: https://github.com/javierbq/rfd3-mlx.git
+    from: 0.1.0
+# then, on the target — macOS-only, mirroring MPNNKit:
+#   - package: rfd3-mlx
+#     product: RFD3Kit
+#     platformFilter: [macOS]
+```
+
+Build and test from the repo root (`swift build`, `swift test`), not from this directory.
+
 It pulls **mlx-swift** transitively (source-built, Metal kernels; SPM-cached after the first
-resolve). Every `xcodebuild` for a host that includes it needs
+resolve), pinned `exact: 0.31.6` — **the same pin MPNNKit and the Boltz MLX port carry**. `exact:`
+has no consumer-side override, so all three must be bumped and re-tagged together or the host app
+will not resolve at all. Every `xcodebuild` for a host that includes it needs
 `-skipPackagePluginValidation -skipMacroValidation` (mlx-swift's `CudaBuild` plugin).
 
 ## The model is a separate, installable `.rfd3pack`
@@ -30,8 +54,15 @@ users drop a newer `.rfd3pack` into `~/Library/Application Support/RayMol/models
 load without an app rebuild.
 
 ```bash
-python port/build_rfd3pack.py checkpoints/rfd3_core.safetensors dist/RFD3.rfd3pack
+# weights/rfd3_core.safetensors is produced by ../export_weights.py
+python port/build_rfd3pack.py weights/rfd3_core.safetensors dist/RFD3.rfd3pack --expect-set shadow
 ```
+
+Pack **format 2** carries required weight provenance, derived from the safetensors header rather
+than a flag: which of the checkpoint's two nets the weights came from (`shadow` = the EMA copy that
+upstream inference actually executes) plus the source checkpoint's sha256. Format-1 packs, whose
+weight set is unknowable, are refused on load — deliberately, because 800 of 807 tensors differ
+between the two sets. `--expect-set` aborts the build on a mismatch and is the CI gate.
 
 The featurizer constant tables (atom14 dense templates, restype vocabulary, char/element encodings)
 are compiled into RFD3Kit itself — they are part of the featurization logic, not weights.
