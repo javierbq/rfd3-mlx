@@ -152,6 +152,18 @@ Weight-only PTQ (MLX `mx.quantize`, group_size 64) via `linear()` dispatch; harn
 - Caveat: RMSD-vs-fp32 is a proxy (confounded by sampler chaos); true designability
   (MPNN+fold self-consistency) is a downstream eval, not measured.
 
+#### ✅ int8 sweep RE-RUN on shadow weights (resolves the weight-set caveat above)
+The M2 numbers were on the raw-`model` net. Re-verified on the correct EMA `shadow` weights:
+- **Per-step fidelity (full HSA 638 tok):** int8 vs fp32 coord RMSD **0.06–0.09 Å**, sequence
+  agreement **97.5–100%** across the schedule (harness `mlx_port/bench_int8_fidelity.py`).
+  int8 fidelity HELD — actually tighter than the raw-weight 0.12 Å (different system: full HSA
+  vs 50-mer). **The "int8 ≈ lossless" conclusion survives the weight-set correction.**
+- **End-to-end (9 designs, 200×2, 60-res binder):** 97.6% valid, **9/9 docked**, drift 0.000,
+  interface 3.18 ± 0.84 Å. Quality preserved. Data: `bench/albumin_full_binders_int8/`.
+- **New finding — int8 latency is bimodal on full HSA:** median **389 s/design**, but 2/9 spiked
+  to 2030 s and 6979 s (transient atom-pair peak → severe GPU-memory pressure). The 50-mer
+  "latency ≈ fp32" does not capture this tail; on large systems int8 latency is high-variance.
+
 ## M3 — mlx-swift + on-device  (🔟 in progress)
 Swift package in `swift/` (mlx-swift 0.31.6). Golden-vector parity harness `rfd3-parity`
 validates each transcribed block against fixtures exported from the oracle
