@@ -57,6 +57,8 @@ _pf_mod.AttentionPairBiasPairformerDeepspeed.__init__ = _pf_init
 # ---- force CPU fp32 (clean gold reference; avoids MPS kernel drift) ----------
 import foundry.inference_engines.base as base_mod
 
+from rfd3_weight_set import assert_expected, resolve_weight_set, select_core
+
 
 def _force_cpu(cfg):
     cfg.trainer.accelerator = "cpu"
@@ -103,16 +105,16 @@ def flatten(obj, prefix, arrays, meta):
 class CaptureEngine(RFD3InferenceEngine):
     def _model_forward(self, pipeline_output):
         model = self.trainer.state["model"]
-        core = model
-        if not hasattr(core, "diffusion_module"):
-            for a in ["module", "model", "ema_model", "shadow", "net", "_model"]:
-                if hasattr(core, a) and hasattr(getattr(core, a), "diffusion_module"):
-                    core = getattr(core, a)
-                    break
-        assert hasattr(core, "diffusion_module"), (
-            f"could not find diffusion_module on {type(model).__name__}; "
-            f"attrs={[a for a in dir(model) if not a.startswith('__')][:40]}"
-        )
+        # Branch selection is shared with export_weights.py on purpose: this method calls
+        # core.token_initializer / core.diffusion_module DIRECTLY, bypassing EMA.forward, so the
+        # branch chosen here decides which weights the captured fixtures describe. If the two
+        # files ever disagree, the oracle silently stops matching the exported safetensors —
+        # which is precisely how the raw-vs-EMA defect stayed invisible while parity read ALL PASS.
+        weight_set = resolve_weight_set()
+        core, which = select_core(model, weight_set)
+        assert_expected(which, weight_set)
+        self.weight_set, self.which = weight_set, which
+        print(f"[oracle] weight_set={weight_set} -> {which} core={type(core).__name__}")
         core = core.to("cpu").eval()
         # kill the explicit bf16 cast inside the pairformer attention (fp32 reference)
         n_bf16_off = 0
@@ -123,6 +125,8 @@ class CaptureEngine(RFD3InferenceEngine):
         print(f"[capture] disabled bf16 in {n_bf16_off} pairformer attentions")
         CAP["model_class"] = type(model).__name__
         CAP["core_class"] = type(core).__name__
+        CAP["weight_set"] = weight_set
+        CAP["which"] = which
         CAP["n_params"] = int(sum(p.numel() for p in core.parameters()))
         CAP["state_dict_keys"] = list(core.state_dict().keys())
 
@@ -309,6 +313,11 @@ def main():
         "dtype": "float32",
         "model_class": CAP.get("model_class"),
         "core_class": CAP.get("core_class"),
+        # Which of the checkpoint's two nets these fixtures describe. Without this an .npz can be
+        # paired with safetensors from the other set and parity will read green while comparing
+        # two different models.
+        "weight_set": CAP.get("weight_set"),
+        "which": CAP.get("which"),
         "n_params": CAP.get("n_params"),
         "ckpt": str(ckpt),
         "state_dict_keys_head": CAP.get("state_dict_keys", [])[:40],

@@ -8,6 +8,8 @@
   "dtype": "float32",
   "model_class": "_FabricModule",
   "core_class": "RFD3",
+  "weight_set": "shadow",
+  "which": "shadow (EMA)",
   "n_params": 168038994,
   "ckpt": "/Users/jcastellanos/repos/rfd3-ios/checkpoints/rfd3_latest.ckpt",
   "state_dict_keys_head": [

@@ -33,11 +33,43 @@ final class RFD3KitTests: XCTestCase {
         try? FileManager.default.removeItem(at: tmp)
         try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
         try Data("not-real-weights".utf8).write(to: tmp.appendingPathComponent("rfd3_core.safetensors"))
-        let man = #"{"name":"x","version":"v","format":"1","precision":"fp32","files":{"rfd3_core.safetensors":"deadbeef"}}"#
+        // Must be a CURRENT-format manifest, otherwise the format gate fires first and this stops
+        // exercising the checksum path it exists to test.
+        let man = """
+        {"name":"x","version":"v","format":"\(RFD3Pack.supportedFormat)","precision":"fp32",
+         "weights":{"set":"shadow","which":"shadow (EMA)","sourceCheckpoint":"c.ckpt",
+                    "sourceCheckpointSHA256":"aa","exportedAt":"2026-01-01T00:00:00Z"},
+         "files":{"rfd3_core.safetensors":"deadbeef"}}
+        """
         try Data(man.utf8).write(to: tmp.appendingPathComponent("manifest.json"))
         XCTAssertThrowsError(try RFD3Pack(directory: tmp)) { err in
             guard case RFD3PackError.checksumMismatch = err else { return XCTFail("expected checksumMismatch, got \(err)") }
         }
+    }
+
+    /// Wiring check (the guard logic itself is unit-tested in RFD3BudgetTests): an over-budget
+    /// design must come back as a thrown error from the real `designBinder`, and must do so
+    /// promptly — a fast rejection is evidence the guard ran before the diffusion rollout rather
+    /// than after it. Without this the process would abort with SIGABRT instead.
+    func testDesignBinderRefusesOverBudgetRequest() throws {
+        guard let packPath = ProcessInfo.processInfo.environment["RFD3_PACK"],
+              let pdbPath = ProcessInfo.processInfo.environment["RFD3_TEST_PDB"] else {
+            throw XCTSkip("set RFD3_PACK and RFD3_TEST_PDB to run")
+        }
+        let model = try RFD3Model(packDirectory: URL(fileURLWithPath: packPath))
+        let pdb = try String(contentsOfFile: pdbPath, encoding: .utf8)
+        var opts = RFD3Model.Options()
+        opts.binderLength = 600                    // ~8.6k atoms ⇒ ~73 GB predicted peak
+        opts.memoryBudgetBytes = 8_000_000_000
+
+        let t0 = Date()
+        XCTAssertThrowsError(try model.designBinder(targetPDB: pdb, options: opts)) { err in
+            guard case RFD3ModelError.inputTooLarge = err else {
+                return XCTFail("expected inputTooLarge, got \(err)")
+            }
+        }
+        XCTAssertLessThan(Date().timeIntervalSince(t0), 2.0,
+                          "rejection should precede the rollout, not follow it")
     }
 
     func testDesignBinderEndToEnd() throws {

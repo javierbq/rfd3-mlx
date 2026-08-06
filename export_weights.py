@@ -2,13 +2,24 @@
 """
 M1 step 1 — export the exact deployable RFD3 weights to MLX safetensors.
 
-Loads RFD3 through the foundry engine (so we get precisely the weights used at
-inference — the EMA/shadow copy), then serializes `core.state_dict()` to an MLX
-.safetensors plus a key->shape manifest. This is a *standalone* artifact: the
-MLX/Swift side never needs foundry again.
+Loads RFD3 through the foundry engine and serializes the state_dict of the net that ACTUALLY
+EXECUTES at inference — the EMA `shadow` copy — to an MLX .safetensors plus a key->shape
+manifest. This is a *standalone* artifact: the MLX/Swift side never needs foundry again.
 
-Also reports whether the deployed weights are the raw `model.*` or the EMA
-`shadow.*` copy from the checkpoint (sanity).
+Which set that is, is not a guess: `foundry/training/EMA.py:62-67` dispatches on `self.training`
+per call, inference runs in eval() (`foundry/inference_engines/base.py:196`) and never returns to
+train, so `shadow` executes. Measured causally: perturbing a weight in `ema.model` leaves the
+wrapper's output bit-identical, while the same perturbation in `ema.shadow` changes it.
+
+HISTORY (do not reintroduce): this script used to pick the core by searching
+["module", "model", "ema_model", "shadow", ...] for the first attribute owning a
+`diffusion_module`. On a Fabric-wrapped EMA that resolves to `EMA.model` — the RAW net — and
+breaks before `shadow` is reached, so it exported 800 of 807 tensors from the wrong set (median
+4.5%, max 57.5% relative difference). Branch selection now lives in `rfd3_weight_set.py`, is by
+NAME rather than attribute order, is verified against the checkpoint namespace below, and is
+recorded in the artifact's metadata.
+
+Override with RFD3_WEIGHT_SET=model to export the raw net (for A/B only).
 
 Output: weights/rfd3_core.safetensors  +  weights/keys.json
 """
@@ -21,6 +32,8 @@ import numpy as np
 import torch
 
 import foundry.inference_engines.base as base_mod
+
+from rfd3_weight_set import assert_expected, resolve_weight_set, select_core
 
 
 def _force_cpu(cfg):
@@ -44,7 +57,10 @@ import mlx.core as mx  # noqa: E402
 def main():
     here = Path(__file__).parent
     ckpt = (here / "checkpoints" / "rfd3_latest.ckpt").resolve()
-    wdir = here / "weights"
+    # RFD3_WEIGHTS_DIR lets a switch be staged and verified side-by-side before the canonical
+    # artifacts are replaced. Swapping weights while the oracle/Swift fixtures still describe the
+    # other set turns parity spectacularly red for a reason that is NOT a porting regression.
+    wdir = here / os.environ.get("RFD3_WEIGHTS_DIR", "weights")
     wdir.mkdir(exist_ok=True)
 
     cfgdir = os.path.join(os.path.dirname(rfd3.__file__), "configs")
@@ -60,29 +76,32 @@ def main():
 
     engine = RFD3InferenceEngine(**RFD3InferenceConfig(**init_cfg))
     engine.initialize()
+    weight_set = resolve_weight_set()
     model = engine.trainer.state["model"]
-    core = model
-    if not hasattr(core, "diffusion_module"):
-        for a in ["module", "model", "ema_model", "shadow", "net", "_model"]:
-            if hasattr(core, a) and hasattr(getattr(core, a), "diffusion_module"):
-                core = getattr(core, a)
-                break
+    core, which = select_core(model, weight_set)
+    assert_expected(which, weight_set)
     core = core.eval()
     sd = core.state_dict()
-    print(f"core={type(core).__name__} n_tensors={len(sd)} "
-          f"n_params={sum(v.numel() for v in sd.values()):,}")
+    print(f"weight_set={weight_set} -> {which}  core={type(core).__name__} "
+          f"n_tensors={len(sd)} n_params={sum(v.numel() for v in sd.values()):,}")
 
-    # --- is `core` holding model.* or shadow.* ? compare one weight ---
+    # --- independent gate: the selected tensors must match the requested checkpoint namespace,
+    # over MANY keys, not one. A single-key probe is what let the original bug look benign. ---
     ck = torch.load(ckpt, map_location="cpu", weights_only=False)["model"]
-    probe = "token_initializer.atom_1d_embedder_1.embedders.ref_element.weight"
-    which = "unknown"
-    if probe in sd:
-        v = sd[probe]
-        if f"model.{probe}" in ck and torch.allclose(v, ck[f"model.{probe}"]):
-            which = "model (raw)"
-        if f"shadow.{probe}" in ck and torch.allclose(v, ck[f"shadow.{probe}"]):
-            which = "shadow (EMA)"
-    print(f"deployed weights correspond to: {which}")
+    matches = {"model": 0, "shadow": 0, "both": 0, "neither": 0}
+    for k, v in sd.items():
+        if not torch.is_tensor(v) or v.ndim == 0:
+            continue
+        m = f"model.{k}" in ck and torch.equal(v, ck[f"model.{k}"])
+        s = f"shadow.{k}" in ck and torch.equal(v, ck[f"shadow.{k}"])
+        matches["both" if (m and s) else "model" if m else "shadow" if s else "neither"] += 1
+    print(f"checkpoint namespace match: {matches}")
+    wanted, other = ("shadow", "model") if weight_set == "shadow" else ("model", "shadow")
+    if matches[other] > 0 or matches["neither"] > 0 or matches[wanted] == 0:
+        raise SystemExit(
+            f"ABORT: exported tensors do not come cleanly from {wanted}.* "
+            f"({matches}). Refusing to write a mislabelled artifact."
+        )
 
     # --- serialize to MLX safetensors (keep torch layout; per-module handling in MLX) ---
     flat, manifest = {}, {}
@@ -100,9 +119,12 @@ def main():
         manifest[k] = {"shape": list(arr.shape), "dtype": "float32"}
 
     out = wdir / "rfd3_core.safetensors"
-    mx.save_safetensors(str(out), flat, metadata={"which": which, "source": str(ckpt)})
+    mx.save_safetensors(str(out), flat, metadata={
+        "which": which, "weight_set": weight_set, "source": str(ckpt),
+    })
     (wdir / "keys.json").write_text(json.dumps(
-        {"which": which, "n_tensors": len(flat), "n_scalars": n_scalar,
+        {"which": which, "weight_set": weight_set,
+         "n_tensors": len(flat), "n_scalars": n_scalar,
          "n_params": int(sum(v.numel() for v in sd.values() if torch.is_tensor(v) and v.ndim > 0)),
          "tensors": manifest}, indent=2))
     print(f"saved {out} ({out.stat().st_size/1e6:.1f} MB), {len(flat)} tensors, {n_scalar} scalars")

@@ -1,5 +1,6 @@
 {
-  "which": "model (raw)",
+  "which": "shadow (EMA)",
+  "weight_set": "shadow",
   "n_tensors": 807,
   "n_scalars": 0,
   "n_params": 168040050,

@@ -37,3 +37,6 @@ RFD3Kit/.build/
 RFD3Kit/.swiftpm/
 dist/
 *.rfd3pack/
+
+# root SwiftPM build products (manifest moved to the repo root for SPM consumability)
+/.build/

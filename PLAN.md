@@ -69,11 +69,29 @@ Gate: RFD3 runs end-to-end locally; fixtures reproducible across runs at fixed s
   portable + verifiable.
 - **Finding: deployable model is 168 M params, not 336 M** (checkpoint = model + EMA shadow +
   Adam). Feasibility doc corrected (int8 ≈ 195 MB).
-- **Flag (resolve before shipping):** the engine loads the raw `model.*` weights into the
-  inference module, but the checkpoint also has a `shadow.*` (EMA) copy and the trainer comment
-  says inference "passes to the EMA/shadow model." `export_weights.py` currently exports the raw
-  `model` weights (self-consistent with the oracle). Before deployment, confirm whether the
-  official `rfd3 design` output matches `model` or `shadow`, and export the matching set.
+- **✅ RESOLVED (2026-07-28) — the port now exports the EMA `shadow.*` weights.** The old flag
+  ("confirm whether official `rfd3 design` matches `model` or `shadow`") is settled: **inference
+  runs the shadow.** `foundry/training/EMA.py:62-67` dispatches per call on `self.training`
+  (`if self.training: model(...) else: shadow(...)`), with no Lightning callback involved;
+  `foundry/inference_engines/base.py:196` calls `.eval()` and nothing on the inference path calls
+  `.train()`. `rfd3/engine.py:279` → `trainer.validation_step` → `rfd3/trainer/rfd3.py:220`
+  `model.forward(...)` IS the EMA wrapper, which is why the trainer comment at rfd3.py:219 applies
+  to inference. Verified causally, not just by reading: perturbing a weight in `ema.model` leaves
+  the wrapper's output bit-identical; the same perturbation in `ema.shadow` changes it.
+  **Root cause of the wrong export:** `export_weights.py` and `milestone0_oracle.py` both searched
+  `["module","model","ema_model","shadow",...]` for the first attribute owning `diffusion_module`.
+  On a Fabric-wrapped EMA that resolves to `EMA.model` — the raw net — and breaks before `shadow`.
+  800 of 807 tensors were from the wrong set (median 4.5%, max 57.5% relative difference).
+  **Fix:** branch selection moved to `rfd3_weight_set.py` (by name, not attribute order; 12 unit
+  tests), shared by both scripts so they cannot drift; the exporter now verifies all 807 tensors
+  against the checkpoint namespace and aborts on any mismatch; `weight_set`/`which` is stamped into
+  the safetensors metadata, the oracle manifests, the `.rfd3pack` manifest (**format 2**, provenance
+  required, derived from the safetensors header — never a human flag) and the RFD3Kit golden.
+  All fixtures were regenerated on shadow weights and **`rfd3-parity` returned to ALL PASS**
+  (`binder.dm.X_L` rel 1.04e-5 vs 1.34e-5 before) — the port is weight-agnostic and correct.
+  NOTE: this is a **fidelity** fix, not a measured quality improvement; designability was not
+  benchmarked. Every latency/quality number recorded before this date describes the raw-weight
+  model — see the int8 sweep caveat below.
 
 ### 🔟 M1 in progress
 - `export_weights.py` → `weights/rfd3_core.safetensors` (672 MB fp32, 807 tensors) — standalone,
@@ -133,6 +151,18 @@ Weight-only PTQ (MLX `mx.quantize`, group_size 64) via `linear()` dispatch; harn
   a different valid basin). iPhone (~2.5–3.5× slower): int8 200×2 ≈ 50–70 s, 20×2 ≈ 5–7 s.
 - Caveat: RMSD-vs-fp32 is a proxy (confounded by sampler chaos); true designability
   (MPNN+fold self-consistency) is a downstream eval, not measured.
+
+#### ✅ int8 sweep RE-RUN on shadow weights (resolves the weight-set caveat above)
+The M2 numbers were on the raw-`model` net. Re-verified on the correct EMA `shadow` weights:
+- **Per-step fidelity (full HSA 638 tok):** int8 vs fp32 coord RMSD **0.06–0.09 Å**, sequence
+  agreement **97.5–100%** across the schedule (harness `mlx_port/bench_int8_fidelity.py`).
+  int8 fidelity HELD — actually tighter than the raw-weight 0.12 Å (different system: full HSA
+  vs 50-mer). **The "int8 ≈ lossless" conclusion survives the weight-set correction.**
+- **End-to-end (9 designs, 200×2, 60-res binder):** 97.6% valid, **9/9 docked**, drift 0.000,
+  interface 3.18 ± 0.84 Å. Quality preserved. Data: `bench/albumin_full_binders_int8/`.
+- **New finding — int8 latency is bimodal on full HSA:** median **389 s/design**, but 2/9 spiked
+  to 2030 s and 6979 s (transient atom-pair peak → severe GPU-memory pressure). The 50-mer
+  "latency ≈ fp32" does not capture this tail; on large systems int8 latency is high-variance.
 
 ## M3 — mlx-swift + on-device  (🔟 in progress)
 Swift package in `swift/` (mlx-swift 0.31.6). Golden-vector parity harness `rfd3-parity`
