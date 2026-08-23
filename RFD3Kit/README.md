@@ -15,7 +15,7 @@ could only ever be consumed as a local `.package(path:)`, which cannot be checke
 repo URL:
 
 ```swift
-.package(url: "https://github.com/javierbq/rfd3-mlx.git", from: "0.1.0")
+.package(url: "https://github.com/javierbq/rfd3-mlx.git", from: "0.1.1")
 // target dependency: .product(name: "RFD3Kit", package: "rfd3-mlx")
 ```
 
@@ -30,7 +30,7 @@ XcodeGen (`project.yml`), following the MPNNKit precedent:
 packages:
   rfd3-mlx:
     url: https://github.com/javierbq/rfd3-mlx.git
-    from: 0.1.0
+    from: 0.1.1
 # then, on the target — macOS-only, mirroring MPNNKit:
 #   - package: rfd3-mlx
 #     product: RFD3Kit
@@ -78,7 +78,8 @@ let model = try RFD3Model(packDirectory: packURL)     // validates manifest + sh
 var opts = RFD3Model.Options()
 opts.binderLength = 60
 opts.numTimesteps = 200                                // fewer = faster preview
-opts.onProgress = { step, total in /* update a progress bar */ }
+opts.onProgress = { step, total in /* update a progress bar; total is numTimesteps - 1 */ }
+opts.shouldCancel = { userPressedCancel }        // polled per step; throws .cancelled
 let out = try model.designBinder(targetPDB: pdbText, options: opts)
 
 // (b) or pass the target's residues directly from RayMol's in-memory atoms:
@@ -96,8 +97,27 @@ out.stats.targetDriftMaxA // ~0.000 — the target is held fixed throughout
 out.seconds
 ```
 
-No MLX types cross the public surface (target in as `Residue`/PDB text, results out as `String`).
-`designBinder(_:)` is synchronous and compute-heavy — **call it off the main thread**. A full-length
+No MLX types cross the public surface *of the design path* (target in as `Residue`/PDB text,
+results out as `String`). One exception, deliberately: `preflight` returns a `FeatSet`, whose
+`feats` is `[String: MLXArray]`. A host that only wants the guard can discard it.
+
+## Cancelling a design, and progress
+
+`designBinder(_:)` is synchronous and compute-heavy — **call it off the main thread**.
+
+Because it is synchronous there is no `Task` for a host to cancel, so `Options.shouldCancel` is
+the only way to stop a design in progress. It is polled before setup, again after setup, and once
+per diffusion step, and returning `true` throws `RFD3ModelError.cancelled` — a case of its own, so
+a host can tell "the user stopped this" from "this failed" by matching rather than by reading a
+message. Granularity is one diffusion step; setup is not interruptible internally, which is why it
+is bracketed by two polls rather than one.
+
+⚠️ `onProgress`'s `total` is **`numTimesteps - 1`**. The EDM schedule has `numTimesteps` sigma
+levels and therefore one fewer transition between them. Drive a bar from the reported `total`, never
+from `numTimesteps`, or it stops one step short of the end forever.
+
+Both `RFD3ModelError` and `RFD3PackError` conform to `LocalizedError`, so `localizedDescription`
+carries the real message — including the numbers in the size refusal, which are its whole value. A full-length
 albumin-scale target (~640 tokens) is a few minutes at 200 steps on an A17/M-class GPU; small
 epitope targets are seconds.
 

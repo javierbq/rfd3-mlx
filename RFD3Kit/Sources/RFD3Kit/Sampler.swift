@@ -31,6 +31,14 @@ public struct Sampler {
     /// coords and are never noised (binder design); diffused atoms start from 0 + noise.
     /// onStep(done, total) is called after each denoising step (background thread) so the UI
     /// can drive a progress bar + ETA. `phase` reports the one-time setup vs the sampling loop.
+    ///
+    /// `shouldCancel` is polled once per step, on this thread, and throws
+    /// `RFD3ModelError.cancelled` when it returns true. It is the ONLY way to stop a rollout:
+    /// this method is synchronous, so there is no `Task` for a host to cancel, and a
+    /// full-length target is minutes of GPU work per design. Polled at the top of each step so
+    /// the worst case is one step rather than the whole run — and once after the one-time
+    /// setup, which is the single longest uninterruptible span (the peak transient lives there).
+    ///
     /// UNGUARDED. This is the engine entry point and it does not check input size: peak
     /// allocation is quadratic in atom count, and exceeding what Metal can wire aborts the
     /// PROCESS with SIGABRT from a Metal completion handler — uncatchably. Callers must
@@ -39,20 +47,26 @@ public struct Sampler {
     public func generate(_ feats: [String: MLXArray], D: Int = 1,
                          coordToBeNoised: MLXArray? = nil,
                          onPhase: ((String) -> Void)? = nil,
-                         onStep: ((Int, Int) -> Void)? = nil) -> Result {
+                         onStep: ((Int, Int) -> Void)? = nil,
+                         shouldCancel: (() -> Bool)? = nil) throws -> Result {
         // MLX's cache/memory limits are process-global; set them only for the duration of this
         // rollout so the host's other MLX workloads (MPNNKit, Boltz-2) keep their own tuning.
-        MLXLimits.withLimits(cacheLimit: MLXLimits.samplingCacheLimit,
-                             memoryLimit: MLXLimits.samplingMemoryLimit) {
-            rollout(feats, D: D, coordToBeNoised: coordToBeNoised,
-                    onPhase: onPhase, onStep: onStep)
+        try MLXLimits.withLimits(cacheLimit: MLXLimits.samplingCacheLimit,
+                                 memoryLimit: MLXLimits.samplingMemoryLimit) {
+            try rollout(feats, D: D, coordToBeNoised: coordToBeNoised,
+                        onPhase: onPhase, onStep: onStep, shouldCancel: shouldCancel)
         }
     }
 
     private func rollout(_ feats: [String: MLXArray], D: Int,
                          coordToBeNoised: MLXArray?,
                          onPhase: ((String) -> Void)?,
-                         onStep: ((Int, Int) -> Void)?) -> Result {
+                         onStep: ((Int, Int) -> Void)?,
+                         shouldCancel: (() -> Bool)?) throws -> Result {
+        // Before ANYTHING, including the weight reads inside `TokenInitializer`: a cancel that
+        // is already pending must cost nothing at all. This is the only poll that is reached
+        // without touching the pack, which is what lets the contract be tested weight-free.
+        if shouldCancel?() == true { throw RFD3ModelError.cancelled }
         MLXRandom.seed(seed)
         let L = feats["atom_to_token_map"]!.dim(0)
         let ca = caIndices(feats["is_ca"]!)
@@ -69,7 +83,12 @@ public struct Sampler {
         var res = Result(X: X, logits: X, idx: X)
         let nSteps = schedule.count - 1
         onPhase?("Diffusing…")
+        // Again after setup: `TokenInitializer` is the longest single uninterruptible span in a
+        // rollout and where the memory peak lives, so a cancel that arrived DURING it is
+        // observed here rather than after the first denoising step.
+        if shouldCancel?() == true { throw RFD3ModelError.cancelled }
         for i in 0..<nSteps {
+            if shouldCancel?() == true { throw RFD3ModelError.cancelled }
             let c0 = schedule[i], c1 = schedule[i + 1]
             let gamma: Float = c1 > gammaMin ? gamma0 : 0
             let tHat = c0 * (gamma + 1)

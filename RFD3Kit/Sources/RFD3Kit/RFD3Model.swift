@@ -48,8 +48,19 @@ public struct RFD3Model {
         /// models alongside this should pass their own figure — the design is refused rather
         /// than aborting the process. See `RFD3Budget`.
         public var memoryBudgetBytes: Int? = nil
-        /// Per-step progress callback `(step, total)`, invoked on the calling (background) thread.
+        /// Per-step progress callback `(step, total)`, invoked on the calling (background)
+        /// thread. NOTE that `total` is `numTimesteps - 1`: the EDM schedule has
+        /// `numTimesteps` sigma levels and therefore one fewer transition between them. Drive a
+        /// bar from the reported `total`, never from `numTimesteps`, or it stops one short.
         public var onProgress: ((Int, Int) -> Void)? = nil
+        /// Polled once per diffusion step, and once after the one-time setup, on the calling
+        /// thread. Returning true aborts the design with `RFD3ModelError.cancelled`.
+        ///
+        /// This is the ONLY way to stop a design in progress. `designBinder` is synchronous, so
+        /// a host has no `Task` to cancel, and a full-length target is minutes of GPU work --
+        /// long enough that "cancel" has to mean something. The granularity is one step, except
+        /// during setup, which is not interruptible internally.
+        public var shouldCancel: (() -> Bool)? = nil
         public init() {}
     }
 
@@ -136,10 +147,11 @@ public struct RFD3Model {
         let fset = try Self.preflight(target: target, options: options,
                                       budgetBytes: options.memoryBudgetBytes)
         let t0 = Date()
-        let r = Sampler(pack.weights, numTimesteps: options.numTimesteps, nRecycle: options.nRecycle,
-                        seed: options.seed)
+        let r = try Sampler(pack.weights, numTimesteps: options.numTimesteps,
+                            nRecycle: options.nRecycle, seed: options.seed)
             .generate(fset.feats, coordToBeNoised: fset.coordToBeNoised,
-                      onStep: { s, t in options.onProgress?(s, t) })
+                      onStep: { s, t in options.onProgress?(s, t) },
+                      shouldCancel: options.shouldCancel)
         eval(r.X, r.idx)
         let seconds = Date().timeIntervalSince(t0)
         let seqIdx = r.idx[0].asArray(Int32.self)
@@ -162,9 +174,13 @@ public struct RFD3Model {
     }
 }
 
-public enum RFD3ModelError: Error, CustomStringConvertible {
+public enum RFD3ModelError: Error, CustomStringConvertible, LocalizedError {
     case noTargetFound
     case emptyTarget
+    /// The host's `Options.shouldCancel` returned true. Distinct from every other case
+    /// because a cancelled design is not a failed one: a host must be able to tell "the user
+    /// stopped this" from "this did not work" without matching on a message.
+    case cancelled
     case invalidBinderLength(Int)
     case invalidTimesteps(Int)
     case invalidRecycles(Int)
@@ -178,6 +194,8 @@ public enum RFD3ModelError: Error, CustomStringConvertible {
             return "no suitable protein target found in the supplied PDB"
         case .emptyTarget:
             return "target has no residues"
+        case .cancelled:
+            return "design cancelled"
         case .invalidBinderLength(let n):
             return "binderLength must be at least 1, got \(n)"
         case .invalidTimesteps(let n):
@@ -194,4 +212,10 @@ public enum RFD3ModelError: Error, CustomStringConvertible {
                 """
         }
     }
+
+    /// `LocalizedError`, so a host that reports `error.localizedDescription` — which is what
+    /// almost every Swift error path does — gets `description` rather than the generic
+    /// "The operation couldn\u{2019}t be completed" fallback. Without this the size refusal,
+    /// whose whole value is the numbers in it, reaches the user as nothing at all.
+    public var errorDescription: String? { description }
 }

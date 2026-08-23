@@ -6,7 +6,7 @@ import Foundation
 import CryptoKit
 import MLX
 
-public enum RFD3PackError: Error, CustomStringConvertible {
+public enum RFD3PackError: Error, CustomStringConvertible, LocalizedError {
     case missingManifest(URL)
     case missingFile(String)
     case checksumMismatch(file: String, expected: String, got: String)
@@ -20,6 +20,10 @@ public enum RFD3PackError: Error, CustomStringConvertible {
         case .unsupportedVersion(let v): return "unsupported pack format version: \(v)"
         }
     }
+
+    /// See `RFD3ModelError.errorDescription`: a host reporting `localizedDescription` must get
+    /// the sha256 that mismatched, not a generic failure sentence.
+    public var errorDescription: String? { description }
 }
 
 /// A validated `.rfd3pack`: manifest + sha256-checked weight file(s), loaded into MLX weights.
