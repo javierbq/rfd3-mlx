@@ -39,6 +39,27 @@ public struct Sampler {
     /// the worst case is one step rather than the whole run — and once after the one-time
     /// setup, which is the single longest uninterruptible span (the peak transient lives there).
     ///
+    /// `onStepDenoised(step, coords)` streams px0 — the denoiser's prediction of the CLEAN
+    /// structure at that step, i.e. `xOut` in the Euler update below — once per step, 1-based,
+    /// with the flat `[L, 3]` coordinates behind a LAZY closure so a frame the host skips
+    /// materialises nothing.
+    ///
+    /// px0 RATHER THAN THE ITERATE `X`, deliberately. `X` starts at the top of the noise
+    /// schedule, `sigmaData`(16) × `sMax`(160) = 2560 Å, so its early states are enormous.
+    /// Measured on a real design of a 24-residue binder (~35 Å across): state 1 spans
+    /// 153,687 Å, state 20 spans 443 Å, state 30 spans 65 Å, and only by state 50 is it
+    /// 18.7 Å. A host rendering `X` sees an off-screen cloud for roughly the first half of the
+    /// rollout, and nothing renderable at all early on — PyMOL will not even infer bonds at
+    /// that scale. px0 is protein-scale at EVERY step, because the EDM output preconditioning
+    /// (`DiffusionModule.scaleOut`) scales the network's output by `sigmaData`, not by sigma.
+    /// So every captured frame draws, and what the host shows is a structure wriggling into
+    /// shape — the conventional RFdiffusion trajectory view — rather than a cloud collapsing.
+    ///
+    /// There is deliberately NO second hook carrying the raw `X`. This hook exists solely for
+    /// visualisation, a raw-iterate stream has no demonstrated use, and two hooks is public
+    /// surface nobody needs. Coordinates are in the featurizer's translated frame — a host
+    /// adds `FeatSet.origin` to place them beside the target it supplied.
+    ///
     /// UNGUARDED. This is the engine entry point and it does not check input size: peak
     /// allocation is quadratic in atom count, and exceeding what Metal can wire aborts the
     /// PROCESS with SIGABRT from a Metal completion handler — uncatchably. Callers must
@@ -49,14 +70,14 @@ public struct Sampler {
                          onPhase: ((String) -> Void)? = nil,
                          onStep: ((Int, Int) -> Void)? = nil,
                          shouldCancel: (() -> Bool)? = nil,
-                         onStepCoords: ((Int, () -> [Float]) -> Void)? = nil) throws -> Result {
+                         onStepDenoised: ((Int, () -> [Float]) -> Void)? = nil) throws -> Result {
         // MLX's cache/memory limits are process-global; set them only for the duration of this
         // rollout so the host's other MLX workloads (MPNNKit, Boltz-2) keep their own tuning.
         try MLXLimits.withLimits(cacheLimit: MLXLimits.samplingCacheLimit,
                                  memoryLimit: MLXLimits.samplingMemoryLimit) {
             try rollout(feats, D: D, coordToBeNoised: coordToBeNoised,
                         onPhase: onPhase, onStep: onStep, shouldCancel: shouldCancel,
-                        onStepCoords: onStepCoords)
+                        onStepDenoised: onStepDenoised)
         }
     }
 
@@ -65,7 +86,7 @@ public struct Sampler {
                          onPhase: ((String) -> Void)?,
                          onStep: ((Int, Int) -> Void)?,
                          shouldCancel: (() -> Bool)?,
-                         onStepCoords: ((Int, () -> [Float]) -> Void)?) throws -> Result {
+                         onStepDenoised: ((Int, () -> [Float]) -> Void)?) throws -> Result {
         // Before ANYTHING, including the weight reads inside `TokenInitializer`: a cancel that
         // is already pending must cost nothing at all. This is the only poll that is reached
         // without touching the pack, which is what lets the contract be tested weight-free.
@@ -108,10 +129,14 @@ public struct Sampler {
             onStep?(i + 1, nSteps)
             // AFTER onStep. The cancel poll at the top of each iteration means a cancelled
             // run throws before this step computes or emits at all, so no frame is produced
-            // that nothing will draw. `X` is already evaluated by the eval(X) above, so
-            // the accessor is a copy, not a GPU sync.
-            if let onStepCoords {
-                onStepCoords(i + 1, { X[0].asArray(Float.self) })
+            // that nothing will draw.
+            //
+            // px0 is `xOut`, and `xOut` is an INPUT to the `X` update above — so the eval(X)
+            // on that line has ALREADY computed it. No eval of its own is added here, which
+            // is what keeps a nil hook free, and the accessor stays a copy rather than a GPU
+            // sync, exactly as it was when this streamed `X`.
+            if let onStepDenoised {
+                onStepDenoised(i + 1, { xOut[0].asArray(Float.self) })
             }
         }
         return res

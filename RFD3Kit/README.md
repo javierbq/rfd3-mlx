@@ -15,7 +15,7 @@ could only ever be consumed as a local `.package(path:)`, which cannot be checke
 repo URL:
 
 ```swift
-.package(url: "https://github.com/javierbq/rfd3-mlx.git", from: "0.1.2")
+.package(url: "https://github.com/javierbq/rfd3-mlx.git", from: "0.1.3")
 // target dependency: .product(name: "RFD3Kit", package: "rfd3-mlx")
 ```
 
@@ -30,7 +30,7 @@ XcodeGen (`project.yml`), following the MPNNKit precedent:
 packages:
   rfd3-mlx:
     url: https://github.com/javierbq/rfd3-mlx.git
-    from: 0.1.2
+    from: 0.1.3
 # then, on the target — macOS-only, mirroring MPNNKit:
 #   - package: rfd3-mlx
 #     product: RFD3Kit
@@ -80,7 +80,7 @@ opts.binderLength = 60
 opts.numTimesteps = 200                                // fewer = faster preview
 opts.onProgress = { step, total in /* update a progress bar; total is numTimesteps - 1 */ }
 opts.shouldCancel = { userPressedCancel }        // polled per step; throws .cancelled
-opts.onStepCoords = { step, coords in /* live view; call coords() only when keeping */ }
+opts.onStepDenoised = { step, coords in /* live view; call coords() only when keeping */ }
 let out = try model.designBinder(targetPDB: pdbText, options: opts)
 
 // (b) or pass the target's residues directly from RayMol's in-memory atoms:
@@ -121,6 +121,25 @@ Both `RFD3ModelError` and `RFD3PackError` conform to `LocalizedError`, so `local
 carries the real message — including the numbers in the size refusal, which are its whole value. A full-length
 albumin-scale target (~640 tokens) is a few minutes at 200 steps on an A17/M-class GPU; small
 epitope targets are seconds.
+
+## Watching a design happen
+
+`Options.onStepDenoised` streams the rollout to screen: once per step, 1-based, with the flat
+`[L, 3]` coordinates behind a **lazy** closure. A host rendering a live view keeps roughly one step
+in four, and calling the accessor is what costs — a skipped frame materialises nothing. Coordinates
+are in the featurizer's translated frame, so add `FeatSet.origin` (from `preflight`) to place them
+beside the target you supplied.
+
+What it carries is **px0**, the denoiser's prediction of the *clean* structure at that step — not
+the raw diffusion iterate. That distinction is the difference between a live view that draws and
+one that does not. The iterate starts at the top of the noise schedule, `sigmaData`(16) ×
+`sMax`(160) = 2560 Å: measured on a real design of a 24-residue binder (a ~35 Å backbone), its
+state 1 spanned 153,687 Å, state 20 spanned 443 Å, state 30 still 65 Å, and only by state 50 was it
+18.7 Å — off screen for half the rollout, and too spread out early on for PyMOL to even infer
+bonds. px0 is protein-scale at *every* step (EDM output preconditioning scales the network output
+by `sigmaData`, not by sigma; measured 35–39 Å across a whole rollout), so every frame a host keeps
+is renderable and the design is watched wriggling into shape. There is deliberately no second hook
+for the raw iterate.
 
 ## What `Stats` reports
 

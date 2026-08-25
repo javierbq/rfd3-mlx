@@ -61,8 +61,17 @@ public struct RFD3Model {
         /// long enough that "cancel" has to mean something. The granularity is one step, except
         /// during setup, which is not interruptible internally.
         public var shouldCancel: (() -> Bool)? = nil
-        /// Called after each denoising step with the step index and a LAZY accessor for
-        /// the flat `[L, 3]` coordinate array, on the calling thread.
+        /// Called after each denoising step with the step index (1-based) and a LAZY
+        /// accessor for the flat `[L, 3]` coordinate array, on the calling thread.
+        ///
+        /// What it carries is **px0** — the denoiser's prediction of the CLEAN structure
+        /// at that step — NOT the raw diffusion iterate. That is the difference between a
+        /// live view that draws and one that does not: the iterate starts at the top of
+        /// the noise schedule (2560 Å) and, measured on a design of a 24-residue binder
+        /// (~35 Å across), state 1 spanned 153,687 Å, state 20 spanned 443 Å and state 30
+        /// still 65 Å — off screen for half the rollout, and too sparse for a viewer to
+        /// even infer bonds early on. px0 is protein-scale at every step, so every frame a
+        /// host keeps is renderable, and the design is seen wriggling into shape.
         ///
         /// Lazy on purpose. A host rendering a live view captures roughly one step in
         /// four; an eager `[Float]` would pay a GPU->CPU copy of up to 87 KB on every
@@ -71,7 +80,7 @@ public struct RFD3Model {
         ///
         /// Coordinates are in the featurizer's translated frame — add `FeatSet.origin`
         /// to place them beside the target that was supplied.
-        public var onStepCoords: ((Int, () -> [Float]) -> Void)? = nil
+        public var onStepDenoised: ((Int, () -> [Float]) -> Void)? = nil
         public init() {}
     }
 
@@ -163,7 +172,7 @@ public struct RFD3Model {
             .generate(fset.feats, coordToBeNoised: fset.coordToBeNoised,
                       onStep: { s, t in options.onProgress?(s, t) },
                       shouldCancel: options.shouldCancel,
-                      onStepCoords: options.onStepCoords)
+                      onStepDenoised: options.onStepDenoised)
         eval(r.X, r.idx)
         let seconds = Date().timeIntervalSince(t0)
         let seqIdx = r.idx[0].asArray(Int32.self)
