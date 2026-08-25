@@ -30,7 +30,7 @@ XcodeGen (`project.yml`), following the MPNNKit precedent:
 packages:
   rfd3-mlx:
     url: https://github.com/javierbq/rfd3-mlx.git
-    from: 0.1.1
+    from: 0.1.2
 # then, on the target — macOS-only, mirroring MPNNKit:
 #   - package: rfd3-mlx
 #     product: RFD3Kit

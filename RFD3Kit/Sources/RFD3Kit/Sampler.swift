@@ -106,8 +106,9 @@ public struct Sampler {
             eval(X)                              // force this step to complete before reporting
             res = Result(X: X, logits: logits, idx: idx)
             onStep?(i + 1, nSteps)
-            // AFTER onStep and after the cancel poll, so a cancelled run never emits a
-            // frame nothing will draw. `X` is already evaluated by the eval(X) above, so
+            // AFTER onStep. The cancel poll at the top of each iteration means a cancelled
+            // run throws before this step computes or emits at all, so no frame is produced
+            // that nothing will draw. `X` is already evaluated by the eval(X) above, so
             // the accessor is a copy, not a GPU sync.
             if let onStepCoords {
                 onStepCoords(i + 1, { X[0].asArray(Float.self) })

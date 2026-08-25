@@ -43,9 +43,10 @@ final class RFD3TrajectoryTests: XCTestCase {
         XCTAssertTrue(found, "expected at least one target atom")
     }
 
-    /// The stream fires once per step, carries the reported step index, and hands over a
-    /// LAZY accessor — a host that skips a frame must pay no GPU->CPU copy for it.
-    func testCoordinateStreamFiresPerStepAndIsLazy() throws {
+    /// The stream fires once per step, carries the correct step index, and the caller
+    /// controls which frames to materialise — only frames where `coords()` is called
+    /// incur the GPU->CPU copy; frames that skip the call pay nothing for it.
+    func testCoordinateStreamFiresPerStepAndCallerMaySkipFrames() throws {
         guard let pack = ProcessInfo.processInfo.environment["RFD3_PACK"] else {
             throw XCTSkip("set RFD3_PACK to a .rfd3pack directory to run")
         }
