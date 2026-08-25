@@ -61,6 +61,17 @@ public struct RFD3Model {
         /// long enough that "cancel" has to mean something. The granularity is one step, except
         /// during setup, which is not interruptible internally.
         public var shouldCancel: (() -> Bool)? = nil
+        /// Called after each denoising step with the step index and a LAZY accessor for
+        /// the flat `[L, 3]` coordinate array, on the calling thread.
+        ///
+        /// Lazy on purpose. A host rendering a live view captures roughly one step in
+        /// four; an eager `[Float]` would pay a GPU->CPU copy of up to 87 KB on every
+        /// step to discard most of them. Calling the accessor is what costs, so the
+        /// decision about which frames to keep stays with the host.
+        ///
+        /// Coordinates are in the featurizer's translated frame — add `FeatSet.origin`
+        /// to place them beside the target that was supplied.
+        public var onStepCoords: ((Int, () -> [Float]) -> Void)? = nil
         public init() {}
     }
 
@@ -151,7 +162,8 @@ public struct RFD3Model {
                             nRecycle: options.nRecycle, seed: options.seed)
             .generate(fset.feats, coordToBeNoised: fset.coordToBeNoised,
                       onStep: { s, t in options.onProgress?(s, t) },
-                      shouldCancel: options.shouldCancel)
+                      shouldCancel: options.shouldCancel,
+                      onStepCoords: options.onStepCoords)
         eval(r.X, r.idx)
         let seconds = Date().timeIntervalSince(t0)
         let seqIdx = r.idx[0].asArray(Int32.self)

@@ -15,7 +15,7 @@ could only ever be consumed as a local `.package(path:)`, which cannot be checke
 repo URL:
 
 ```swift
-.package(url: "https://github.com/javierbq/rfd3-mlx.git", from: "0.1.1")
+.package(url: "https://github.com/javierbq/rfd3-mlx.git", from: "0.1.2")
 // target dependency: .product(name: "RFD3Kit", package: "rfd3-mlx")
 ```
 
@@ -80,6 +80,7 @@ opts.binderLength = 60
 opts.numTimesteps = 200                                // fewer = faster preview
 opts.onProgress = { step, total in /* update a progress bar; total is numTimesteps - 1 */ }
 opts.shouldCancel = { userPressedCancel }        // polled per step; throws .cancelled
+opts.onStepCoords = { step, coords in /* live view; call coords() only when keeping */ }
 let out = try model.designBinder(targetPDB: pdbText, options: opts)
 
 // (b) or pass the target's residues directly from RayMol's in-memory atoms:

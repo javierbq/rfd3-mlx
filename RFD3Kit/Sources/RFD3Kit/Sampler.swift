@@ -48,13 +48,15 @@ public struct Sampler {
                          coordToBeNoised: MLXArray? = nil,
                          onPhase: ((String) -> Void)? = nil,
                          onStep: ((Int, Int) -> Void)? = nil,
-                         shouldCancel: (() -> Bool)? = nil) throws -> Result {
+                         shouldCancel: (() -> Bool)? = nil,
+                         onStepCoords: ((Int, () -> [Float]) -> Void)? = nil) throws -> Result {
         // MLX's cache/memory limits are process-global; set them only for the duration of this
         // rollout so the host's other MLX workloads (MPNNKit, Boltz-2) keep their own tuning.
         try MLXLimits.withLimits(cacheLimit: MLXLimits.samplingCacheLimit,
                                  memoryLimit: MLXLimits.samplingMemoryLimit) {
             try rollout(feats, D: D, coordToBeNoised: coordToBeNoised,
-                        onPhase: onPhase, onStep: onStep, shouldCancel: shouldCancel)
+                        onPhase: onPhase, onStep: onStep, shouldCancel: shouldCancel,
+                        onStepCoords: onStepCoords)
         }
     }
 
@@ -62,7 +64,8 @@ public struct Sampler {
                          coordToBeNoised: MLXArray?,
                          onPhase: ((String) -> Void)?,
                          onStep: ((Int, Int) -> Void)?,
-                         shouldCancel: (() -> Bool)?) throws -> Result {
+                         shouldCancel: (() -> Bool)?,
+                         onStepCoords: ((Int, () -> [Float]) -> Void)?) throws -> Result {
         // Before ANYTHING, including the weight reads inside `TokenInitializer`: a cancel that
         // is already pending must cost nothing at all. This is the only poll that is reached
         // without touching the pack, which is what lets the contract be tested weight-free.
@@ -103,6 +106,12 @@ public struct Sampler {
             eval(X)                              // force this step to complete before reporting
             res = Result(X: X, logits: logits, idx: idx)
             onStep?(i + 1, nSteps)
+            // AFTER onStep and after the cancel poll, so a cancelled run never emits a
+            // frame nothing will draw. `X` is already evaluated by the eval(X) above, so
+            // the accessor is a copy, not a GPU sync.
+            if let onStepCoords {
+                onStepCoords(i + 1, { X[0].asArray(Float.self) })
+            }
         }
         return res
     }

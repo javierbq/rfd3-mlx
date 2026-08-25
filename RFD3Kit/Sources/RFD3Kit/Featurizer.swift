@@ -54,6 +54,14 @@ private func nameChars(_ name: String) -> [Int] {
 public struct FeatSet {
     public let feats: [String: MLXArray]
     public let coordToBeNoised: MLXArray     // [1, L, 3]
+    /// The translation the featurizer applied: every coordinate in `coordToBeNoised` —
+    /// and therefore every coordinate the sampler produces — is `input - origin`.
+    ///
+    /// Public because a host that renders a MID-ROLLOUT frame has no other way to place
+    /// it: the final PDB's frame can be recovered from its own target atoms, but a frame
+    /// arriving during the run carries no such anchor the host can cheaply match. Without
+    /// this a live frame lands tens of Angstrom from the target it was designed against.
+    public let origin: SIMD3<Float>
 }
 
 public enum Featurizer {
@@ -173,6 +181,7 @@ public enum Featurizer {
         ]
         // coord_to_be_noised == motif_pos here (target centered coords, binder 0).
         let coord = feats["motif_pos"]!.reshaped([1, L, 3])
-        return FeatSet(feats: feats, coordToBeNoised: coord)
+        return FeatSet(feats: feats, coordToBeNoised: coord,
+                       origin: SIMD3(origin.0, origin.1, origin.2))
     }
 }
